@@ -3,79 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>발표 패키지 저장</title>
+<title>발표 파일 저장</title>
 <style>
 :root { --bg:#F8FAFC; --card:#FFFFFF; --ink:#0F172A; --sub:#475569; --acc:#2563EB; --line:#CBD5E1; --ok:#15803D; --bad:#B91C1C; --track:#E2E8F0; }
 @media (prefers-color-scheme: dark) { :root { --bg:#0F172A; --card:#1E293B; --ink:#F8FAFC; --sub:#CBD5E1; --acc:#60A5FA; --line:#475569; --ok:#4ADE80; --bad:#FCA5A5; --track:#334155; } }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans KR','Malgun Gothic',sans-serif; padding:32px 16px; }
-.card { max-width:620px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; }
-h1 { font-size:22px; margin:0 0 6px; }
-p { color:var(--sub); line-height:1.6; margin:8px 0; }
-label { display:block; font-weight:700; margin:18px 0 6px; }
+.card { max-width:620px; margin:0 auto 18px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 28px; }
+h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 6px; }
+p { color:var(--sub); line-height:1.6; margin:6px 0; }
+label { display:block; font-weight:700; margin:14px 0 6px; }
 input { width:100%; box-sizing:border-box; font:16px inherit; font-family:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); }
-button { margin-top:14px; font:800 17px inherit; font-family:inherit; color:#fff; background:var(--acc); border:0; border-radius:12px; padding:12px 22px; cursor:pointer; }
+button { margin-top:12px; font:800 17px inherit; font-family:inherit; color:#fff; background:var(--acc); border:0; border-radius:12px; padding:12px 22px; cursor:pointer; }
 button:disabled { opacity:.5; cursor:default; }
 button:focus-visible, input:focus-visible { outline:3px solid #F59E0B; outline-offset:2px; }
-.bar { height:8px; background:var(--track); border-radius:99px; overflow:hidden; margin-top:14px; }
+.bar { height:8px; background:var(--track); border-radius:99px; overflow:hidden; margin-top:12px; }
 .bar i { display:block; height:100%; width:0; background:var(--acc); transition:width .2s; }
-#msg { min-height:1.6em; font-weight:700; }
-#msg.ok { color:var(--ok); } #msg.bad { color:var(--bad); }
+.msg { min-height:1.6em; font-weight:700; } .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>과일 분류 시뮬레이션 — 써니 자동 발표 패키지</h1>
-  <p>발표 페이지(그림·음성 포함), 음성 포함 pptx, 대본, 사용법이 들어 있는 zip입니다. (53MB)</p>
-  <label for="name">저장할 파일 이름</label>
-  <input id="name" value="fruit_sunny_presentation.zip" spellcheck="false">
-  <button id="save" type="button">💾 다른 이름으로 저장…</button>
-  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
-  <p id="msg" role="status"></p>
-  <p>Chrome·Edge에서는 저장 위치와 이름을 고르는 창이 먼저 뜨고, 그다음 파일을 받습니다.<br>Firefox에서는 파일을 받은 뒤 위에 적은 이름으로 저장됩니다.</p>
+<div class="card" style="border:0;background:transparent;padding:0 4px;"><h1>과일 분류 시뮬레이션 — 써니 자동 발표</h1>
+<p>Chrome·Edge에서는 저장 위치와 이름을 고르는 창이 먼저 뜹니다. Firefox에서는 받은 뒤 적은 이름으로 저장됩니다.</p></div>
+<div class="card" data-item="ppsx">
+  <h2>① 자동 실행 슬라이드 쇼 (.ppsx) — 권장</h2>
+  <p>더블클릭하면 바로 전체화면 발표가 시작되고, 음성이 끝나면 다음 장으로 자동으로 넘어갑니다. PowerPoint(Windows)·LibreOffice Impress(Ubuntu) 모두 열 수 있습니다. (33MB)</p>
+  <label>저장할 파일 이름<input class="nm" value="fruit_sunny_presentation.ppsx" spellcheck="false"></label>
+  <button type="button" class="sv">💾 다른 이름으로 저장…</button>
+  <div class="bar" aria-hidden="true"><i></i></div><p class="msg" role="status"></p>
+</div>
+<div class="card" data-item="zip">
+  <h2>② 전체 패키지 (.zip)</h2>
+  <p>브라우저용 발표 페이지(그림·음성 포함), 음성 포함 pptx, 대본, 사용법. (53MB)</p>
+  <label>저장할 파일 이름<input class="nm" value="fruit_sunny_presentation.zip" spellcheck="false"></label>
+  <button type="button" class="sv">💾 다른 이름으로 저장…</button>
+  <div class="bar" aria-hidden="true"><i></i></div><p class="msg" role="status"></p>
 </div>
 <script>
 (function () {
   const BASE = 'https://ansungnam.github.io/Fruit_Factory/';   // pieces always come from GitHub Pages, wherever this page is opened
-  const PARTS = [{"name": "fruit_sunny_presentation.zip.part1", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part2", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part3", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part4", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part5", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part6", "size": 8773844}], SHA = '838d1de7011f830e747d82119c8e3acde26db8e9a1c3ebffd8e0f44bc99a9ba4', TOTAL = PARTS.reduce((a, p) => a + p.size, 0);
-  const btn = document.getElementById('save'), nameIn = document.getElementById('name'), msg = document.getElementById('msg'), fill = document.getElementById('fill');
-  const say = (t, c) => { msg.textContent = t; msg.className = c || ''; };
-  function fixName() { let n = nameIn.value.trim() || 'fruit_sunny_presentation.zip'; if (!/\.zip$/i.test(n)) n += '.zip'; return n.replace(/[\\/:*?"<>|]/g, '_'); }
-  async function getZip() {   // fetch the pieces, join them, and check the result
-    const bufs = []; let got = 0;
-    for (const p of PARTS) {
-      const r = await fetch(BASE + p.name + '?v=' + SHA.slice(0, 8), { cache: 'no-store' });
-      if (!r.ok) throw new Error(p.name + ' 받기 실패 (' + r.status + ')');
-      const rd = r.body.getReader(), chunks = [];
-      for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; fill.style.width = (got / TOTAL * 100).toFixed(1) + '%'; say('받는 중… ' + (got / 1e6).toFixed(1) + ' / ' + (TOTAL / 1e6).toFixed(1) + 'MB'); }
-      bufs.push(...chunks);
+  const ITEMS = {"ppsx": {"parts": [{"name": "fruit_sunny_presentation.ppsx.part1", "size": 8370364}, {"name": "fruit_sunny_presentation.ppsx.part2", "size": 8370364}, {"name": "fruit_sunny_presentation.ppsx.part3", "size": 8370364}, {"name": "fruit_sunny_presentation.ppsx.part4", "size": 8370362}], "sha": "d75fb871bc107b19b3d800c8346cf6eff96b2bced7d12efe87705909a06dde7a", "name": "fruit_sunny_presentation.ppsx", "type": "application/vnd.openxmlformats-officedocument.presentationml.slideshow", "ext": ".ppsx"}, "zip": {"parts": [{"name": "fruit_sunny_presentation.zip.part1", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part2", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part3", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part4", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part5", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part6", "size": 8773844}], "sha": "838d1de7011f830e747d82119c8e3acde26db8e9a1c3ebffd8e0f44bc99a9ba4", "name": "fruit_sunny_presentation.zip", "type": "application/zip", "ext": ".zip"}};
+  document.querySelectorAll('[data-item]').forEach(card => {
+    const it = ITEMS[card.dataset.item], btn = card.querySelector('.sv'), nameIn = card.querySelector('.nm'), msg = card.querySelector('.msg'), fill = card.querySelector('.bar i');
+    const TOTAL = it.parts.reduce((a, p) => a + p.size, 0);
+    const say = (t, c) => { msg.textContent = t; msg.className = 'msg ' + (c || ''); };
+    const fixName = () => { let n = nameIn.value.trim() || it.name; if (!n.toLowerCase().endsWith(it.ext)) n += it.ext; return n.replace(/[\\/:*?"<>|]/g, '_'); };
+    async function getFile() {
+      const bufs = []; let got = 0;
+      for (const p of it.parts) {
+        const r = await fetch(BASE + p.name + '?v=' + it.sha.slice(0, 8), { cache: 'no-store' });
+        if (!r.ok) throw new Error(p.name + ' 받기 실패 (' + r.status + ')');
+        const rd = r.body.getReader();
+        for (;;) { const { done, value } = await rd.read(); if (done) break; bufs.push(value); got += value.length; fill.style.width = (got / TOTAL * 100).toFixed(1) + '%'; say('받는 중… ' + (got / 1e6).toFixed(1) + ' / ' + (TOTAL / 1e6).toFixed(1) + 'MB'); }
+      }
+      const blob = new Blob(bufs, { type: it.type });
+      if (blob.size !== TOTAL) throw new Error('받은 크기가 다릅니다');
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (h !== it.sha) throw new Error('파일 검사 실패 — 다시 시도해 주세요');
+      return blob;
     }
-    const blob = new Blob(bufs, { type: 'application/zip' });
-    if (blob.size !== TOTAL) throw new Error('받은 크기가 다릅니다 (' + blob.size + ' / ' + TOTAL + ')');
-    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
-    if (h !== SHA) throw new Error('파일 검사 실패 — 다시 시도해 주세요');
-    return blob;
-  }
-  btn.addEventListener('click', async () => {
-    const name = fixName(); btn.disabled = true;
-    try {
-      let handle = null;
-      if (window.showSaveFilePicker) {
-        try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'ZIP 파일', accept: { 'application/zip': ['.zip'] } }] }); }
-        catch (e) { if (e.name === 'AbortError') { say('저장을 취소했습니다.'); btn.disabled = false; return; } }
-      }
-      const blob = await getZip();
-      if (handle) {
-        const w = await handle.createWritable(); await w.write(blob); await w.close();
-        const f = await handle.getFile();
-        say(f.size === blob.size ? '저장했습니다: ' + handle.name + ' (' + (f.size / 1e6).toFixed(1) + 'MB, 검사 통과)' : '저장된 크기가 다릅니다. 다시 저장해 주세요.', f.size === blob.size ? 'ok' : 'bad');
-      } else {
-        const a = document.createElement('a'), url = URL.createObjectURL(blob);
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        say('받았습니다: ' + name + ' (검사 통과, 브라우저 다운로드 목록을 확인하세요)', 'ok');
-      }
-    } catch (e) { say('오류: ' + (e && e.message || e), 'bad'); }
-    btn.disabled = false;
+    btn.addEventListener('click', async () => {
+      const name = fixName(); btn.disabled = true;
+      try {
+        let handle = null;
+        if (window.showSaveFilePicker) {
+          try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: it.ext + ' 파일', accept: { [it.type]: [it.ext] } }] }); }
+          catch (e) { if (e.name === 'AbortError') { say('저장을 취소했습니다.'); btn.disabled = false; return; } }
+        }
+        const blob = await getFile();
+        if (handle) {
+          const w = await handle.createWritable(); await w.write(blob); await w.close();
+          const f = await handle.getFile();
+          say(f.size === blob.size ? '저장했습니다: ' + handle.name + ' (' + (f.size / 1e6).toFixed(1) + 'MB, 검사 통과)' : '저장된 크기가 다릅니다. 다시 저장해 주세요.', f.size === blob.size ? 'ok' : 'bad');
+        } else {
+          const a = document.createElement('a'), url = URL.createObjectURL(blob);
+          a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          say('받았습니다: ' + name + ' (검사 통과, 브라우저 다운로드 목록을 확인하세요)', 'ok');
+        }
+      } catch (e) { say('오류: ' + (e && e.message || e), 'bad'); }
+      btn.disabled = false;
+    });
   });
 })();
 </script>
