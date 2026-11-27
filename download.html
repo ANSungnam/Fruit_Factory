@@ -35,6 +35,7 @@ button:focus-visible, input:focus-visible { outline:3px solid #F59E0B; outline-o
 </div>
 <script>
 (function () {
+  const BASE = 'https://ansungnam.github.io/Fruit_Factory/';   // pieces always come from GitHub Pages, wherever this page is opened
   const PARTS = [{"name": "fruit_sunny_presentation.zip.part1", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part2", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part3", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part4", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part5", "size": 8773847}, {"name": "fruit_sunny_presentation.zip.part6", "size": 8773844}], SHA = '838d1de7011f830e747d82119c8e3acde26db8e9a1c3ebffd8e0f44bc99a9ba4', TOTAL = PARTS.reduce((a, p) => a + p.size, 0);
   const btn = document.getElementById('save'), nameIn = document.getElementById('name'), msg = document.getElementById('msg'), fill = document.getElementById('fill');
   const say = (t, c) => { msg.textContent = t; msg.className = c || ''; };
@@ -42,7 +43,7 @@ button:focus-visible, input:focus-visible { outline:3px solid #F59E0B; outline-o
   async function getZip() {   // fetch the pieces, join them, and check the result
     const bufs = []; let got = 0;
     for (const p of PARTS) {
-      const r = await fetch(p.name + '?v=' + SHA.slice(0, 8), { cache: 'no-store' });
+      const r = await fetch(BASE + p.name + '?v=' + SHA.slice(0, 8), { cache: 'no-store' });
       if (!r.ok) throw new Error(p.name + ' 받기 실패 (' + r.status + ')');
       const rd = r.body.getReader(), chunks = [];
       for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; fill.style.width = (got / TOTAL * 100).toFixed(1) + '%'; say('받는 중… ' + (got / 1e6).toFixed(1) + ' / ' + (TOTAL / 1e6).toFixed(1) + 'MB'); }
