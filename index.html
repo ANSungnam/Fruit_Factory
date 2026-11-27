@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruit Factory 라인 투어</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root {
+  --ink: #0F172A;
+  --paper: #F8FAFC;
+  --paper2: #EDF4FC;
+  --body: #475569;
+  --teal: #1D4ED8;
+  --teal-soft: #FFEDD5;
+  --amber: #C2410C;
+  --amber-soft: #FFEDD5;
+  --muted-dark: #CBD5E1;
+  --orange: #F97316;
+}
+body { font-family: 'Noto Sans KR', Arial, sans-serif; color: var(--ink); }
+section { padding: 128px; background: var(--paper); display: flex; flex-direction: column; gap: 40px; }
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: var(--paper); }
+
+.eyebrow { align-self: flex-start; font-size: 26px; font-weight: 700; color: var(--amber); background: #FFF7ED; border: 2px solid var(--orange); border-radius: 999px; padding: 4px 22px; letter-spacing: 1px; }
+section.dark .eyebrow { color: #FFEDD5; background: var(--amber); border-color: var(--amber); }
+h1 { font-size: 96px; font-weight: 900; line-height: 1.15; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+section.dark h2 { color: var(--paper); }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.3; }
+p { font-size: 30px; line-height: 1.55; color: var(--body); }
+section.dark p { color: var(--muted-dark); }
+.lead { font-size: 36px; line-height: 1.5; color: var(--body); }
+.small { font-size: 24px; color: var(--body); }
+
+/* cards */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+section.alt .card { background: #FFFFFF; }
+.card .tag { font-size: 24px; font-weight: 700; color: var(--teal); }
+.card .big { font-size: 72px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+.card .big-amber { font-size: 72px; font-weight: 900; color: var(--amber); line-height: 1.1; }
+.card .desc { font-size: 28px; line-height: 1.5; color: var(--body); }
+.card.on { border-color: var(--orange); background: #FFF7ED; }
+
+/* flow diagram */
+.flow { display: flex; align-items: center; gap: 0; }
+.step { background: var(--ink); color: var(--paper); border-radius: 16px; padding: 24px 20px; display: flex; flex-direction: column; gap: 8px; width: 210px; box-sizing: border-box; }
+.step .name { font-size: 30px; font-weight: 900; color: var(--paper); }
+.step .what { font-size: 24px; line-height: 1.4; color: var(--muted-dark); }
+.step.hi { background: var(--amber); }
+.step.hi .what { color: #FFEDD5; }
+.arrow { width: 44px; height: 28px; background: #94A3B8; }
+
+/* tables */
+table { font-size: 28px; color: var(--ink); width: 100%; }
+tr.head { background: var(--ink); }
+th { color: var(--paper); font-weight: 700; }
+tr.hl { background: var(--teal-soft); }
+
+/* cover */
+section.cover { justify-content: space-between; }
+.cover .meta { font-size: 28px; color: var(--body); }
+.cover-card { background: #FFFFFF; border: 3px solid var(--orange); border-radius: 28px; padding: 56px 64px; display: flex; flex-direction: column; gap: 28px; }
+
+/* integrated page template: map (left) · stage (right) · facts (bottom) */
+section.pg { padding: 0; background: var(--paper); }
+.pg-stage { position: absolute; left: 468px; top: 204px; width: 1412px; height: 696px; box-sizing: border-box; background: #FFFFFF; border: 3px solid var(--orange); border-radius: 24px; }
+.pg-head { position: absolute; left: 40px; top: 24px; width: 1840px; height: 76px; display: flex; align-items: center; gap: 20px; }
+.pg-badge { font-size: 26px; font-weight: 800; color: #FFFFFF; background: var(--amber); border-radius: 999px; padding: 6px 22px; white-space: nowrap; }
+.pg-title { flex: 1; font-size: 44px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.pg-count { font-family: 'Courier New', monospace; font-size: 26px; font-weight: 700; color: var(--body); white-space: nowrap; }
+.pg-nav { position: absolute; left: 40px; top: 120px; width: 400px; height: 936px; box-sizing: border-box; background: var(--paper2); border: 2px solid #E2E8F0; border-radius: 24px; padding: 12px 18px; display: flex; flex-direction: column; gap: 0px; }
+.nav-sec { font-size: 24px; font-weight: 800; line-height: 1.3; color: var(--teal); padding-top: 6px; }
+.nav-it { font-size: 24px; font-weight: 600; line-height: 1.3; color: #64748B; padding: 2px 12px; border-radius: 10px; white-space: nowrap; }
+.nav-it.done { color: var(--body); }
+.nav-it.on { color: var(--ink); font-weight: 800; background: #FFF7ED; border: 2px solid var(--orange); }
+.pg-desc { position: absolute; left: 468px; top: 114px; width: 1412px; font-size: 26px; line-height: 1.4; color: var(--body); }
+.pg-facts { position: absolute; left: 468px; top: 916px; width: 1412px; height: 140px; display: flex; gap: 16px; }
+.fact { flex: 1; box-sizing: border-box; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 14px 20px; display: flex; flex-direction: column; gap: 4px; }
+.fact .fl { font-size: 24px; font-weight: 600; color: var(--body); }
+.fact .fv { font-size: 28px; font-weight: 800; line-height: 1.25; color: var(--ink); }
+.pg-img { object-fit: contain; background: #0F172A; border-radius: 16px; }
+.pg-card { background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+.pg-card h3 { font-size: 28px; color: var(--ink); }
+.pg-card p { font-size: 24px; line-height: 1.45; color: var(--body); }
+.fact, .pg-card { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* whole animation page on one slide */
+section.cnnpage { padding: 0; background: var(--paper); }
+.cnn-link { box-sizing: border-box; font-size: 28px; font-weight: 800; text-align: center; color: #FFFFFF; background: var(--amber); border-radius: 999px; padding: 12px 24px; }
+
+/* CNN step slides (from fruit_factory_cnn.html) */
+section.cnnstep { padding: 0; background: var(--paper); }
+.cnn-frame { position: absolute; left: 104px; top: 96px; width: 1712px; height: 912px; box-sizing: border-box; border: 3px solid var(--orange); border-radius: 24px; background: #FFFFFF; }
+.cnn-head { position: absolute; left: 120px; top: 22px; width: 1680px; height: 64px; display: flex; align-items: center; gap: 24px; }
+.cnn-badge { font-family: 'Courier New', monospace; font-size: 28px; font-weight: 700; color: #FFFFFF; background: var(--amber); border-radius: 999px; padding: 4px 22px; }
+.cnn-title { flex: 1; font-size: 44px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.cnn-count { font-family: 'Courier New', monospace; font-size: 26px; font-weight: 700; color: var(--body); }
+.cnn-tensor { position: absolute; left: 120px; top: 1016px; width: 1680px; box-sizing: border-box; font-family: 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #1E3A8A; background: #EFF6FF; border-radius: 10px; padding: 6px 16px; }
+
+/* 10-step overview */
+.stepgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
+.stepitem { display: flex; align-items: center; gap: 20px; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 14px 24px; }
+.stepitem .no { width: 56px; text-align: center; font-size: 26px; font-weight: 800; line-height: 2; color: #FFFFFF; background: var(--teal); border-radius: 999px; }
+.stepitem .nm { font-size: 28px; font-weight: 700; color: var(--ink); }
+.cover-bar { width: 160px; height: 10px; background: var(--orange); }
+
+/* headline statement */
+.stat-row { display: flex; gap: 64px; align-items: flex-end; }
+.stat .num { font-size: 160px; font-weight: 900; line-height: 1; color: #FDBA74; }
+.stat .from { font-size: 40px; font-weight: 500; color: var(--muted-dark); }
+.stat .label { font-size: 30px; color: var(--paper); }
+
+/* screenshot / recordings */
+.shot { width: 1664px; height: 600px; object-fit: contain; background: #1B2638; border-radius: 16px; }
+.rec { object-fit: contain; background: #0F172A; border-radius: 16px; border: 3px solid var(--orange); }
+.rec-tag { font-size: 24px; font-weight: 700; color: #FFFFFF; background: var(--amber); border-radius: 999px; padding: 6px 18px; }
+
+/* numbered list rows */
+.rows { display: flex; flex-direction: column; gap: 0; }
+.row { display: flex; gap: 32px; align-items: flex-start; padding: 20px 0; border-top: 2px solid #E2E8F0; }
+.row .n { font-size: 44px; font-weight: 900; color: var(--teal); width: 72px; }
+.row .t { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.row .t h3 { font-size: 32px; }
+.row .t p { font-size: 26px; }
+
+.note { font-size: 24px; color: var(--body); }
+
+.rows.tight .row { padding: 14px 0; }
+.cards-tight .card { padding: 24px 32px; gap: 8px; }
+
+/* 2x2 grid of cards */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid2 .card { padding: 32px 36px; gap: 10px; }
+
+/* monospace status line */
+.code { font-family: 'Courier New', monospace; font-size: 26px; line-height: 1.5; color: #BFDBFE; background: var(--ink); border-radius: 12px; padding: 20px 28px; }
+.tree { font-family: 'Courier New', monospace; font-size: 26px; line-height: 1.55; color: var(--ink); }
+
+/* time bar for robot arm */
+.tl { display: flex; height: 64px; border-radius: 12px; overflow: hidden; }
+.tl div { display: flex; align-items: center; justify-content: center; }
+.tl p { font-size: 24px; font-weight: 700; color: #FFFFFF; }
+.tl .a { background: #1D4ED8; }
+.tl .b { background: #0F172A; }
+.tl .c { background: #64748B; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.card, .step, .row, .stat { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* slide 13 (cnnours): click-driven step page. Each click / -> shows the next step. */
+.c13-bgR { position: absolute; left: 584px; top: 128px; width: 1296px; height: 924px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 24px; }
+.c13-stage { position: absolute; left: 608px; top: 186px; width: 1248px; height: 850px; box-sizing: border-box; border: 3px solid #F97316; border-radius: 24px; }
+.c13-cv { position: absolute; left: 632px; top: 346px; width: 1200px; height: 629px; box-sizing: border-box; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 16px; }
+.c13-logo { position: absolute; left: 40px; top: 30px; width: 64px; height: 64px; box-sizing: border-box; border-radius: 18px; background: linear-gradient(135deg, #F97316, #EF4444); color: #FFFFFF; font-size: 28px; font-weight: 900; line-height: 64px; text-align: center; }
+.c13-h1 { position: absolute; left: 122px; top: 26px; width: 1180px; font-size: 38px; font-weight: 800; line-height: 1.2; color: #0F172A; white-space: nowrap; }
+.c13-sep { color: #94A3B8; }
+.c13-sub { position: absolute; left: 124px; top: 78px; width: 1100px; font-size: 24px; line-height: 1.3; color: #64748B; }
+.c13-ctl { position: absolute; left: 1300px; top: 30px; width: 580px; height: 64px; box-sizing: border-box; display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+.c13-btn { font-size: 24px; font-weight: 700; color: #334155; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 14px; padding: 8px 18px; white-space: nowrap; }
+.c13-play { color: #FFFFFF; background: #F97316; border-color: #F97316; }
+.c13-rt { position: absolute; left: 608px; top: 140px; width: 400px; font-size: 26px; font-weight: 800; color: #0F172A; }
+.c13-lg { position: absolute; left: 1060px; top: 142px; width: 796px; font-size: 24px; color: #64748B; text-align: right; white-space: nowrap; }
+.c13-cb { color: #3B82F6; } .c13-cg { color: #10B981; } .c13-co { color: #F97316; }
+.c13-left { position: absolute; left: 40px; top: 128px; width: 520px; height: 924px; box-sizing: border-box; background: #EDF4FC; border: 2px solid #E2E8F0; border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.c13-lt { display: flex; justify-content: space-between; align-items: center; }
+.c13-lth { font-size: 28px; font-weight: 800; color: #0F172A; }
+.c13-chip { font-size: 24px; font-weight: 700; color: #1D4ED8; background: #DBEAFE; border-radius: 999px; padding: 2px 14px; }
+.c13-it { display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 8px 14px; transition: background-color 250ms, border-color 250ms, box-shadow 250ms; }
+.c13-no { width: 40px; height: 40px; border-radius: 50%; background: #2563EB; color: #FFFFFF; font-size: 24px; font-weight: 800; line-height: 40px; text-align: center; }
+.c13-l { font-size: 24px; font-weight: 600; color: #334155; white-space: nowrap; }
+.c13-it.fragment { opacity: 1; visibility: visible; background: #FFFFFF; border-color: #E2E8F0; box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+.c13-it.fragment.visible { opacity: 1; visibility: visible; background: #F1F5F9; border-color: #CBD5E1; box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+.c13-it.fragment.current-fragment { background: #FFF7ED; border-color: #F97316; box-shadow: 0 0 0 4px rgba(249,115,22,.3); }
+.c13-it.c13-first.fragment { background: #FFF7ED; border-color: #F97316; box-shadow: 0 0 0 4px rgba(249,115,22,.3); }
+.c13-it.c13-first.fragment.visible, .c13-it.c13-first.fragment.visible.current-fragment { background: #F1F5F9; border-color: #CBD5E1; box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+.c13-panels { position: absolute; left: 632px; top: 200px; width: 1200px; height: 836px; }
+.c13-sp { position: absolute; left: 0px; top: 0px; width: 1200px; height: 836px; background: #FFFFFF; display: flex; flex-direction: column; transition: opacity 250ms; }
+.c13-sp.fragment { opacity: 0; visibility: visible; }
+.c13-sp.fragment.visible { opacity: 1; visibility: visible; }
+.c13-row { height: 52px; display: flex; align-items: center; gap: 16px; }
+.c13-bd { font-family: 'Courier New', monospace; font-size: 26px; font-weight: 800; color: #FFFFFF; background: #F97316; border-radius: 999px; padding: 2px 18px; }
+.c13-tt { flex: 1; font-size: 34px; font-weight: 800; line-height: 1.2; color: #0F172A; white-space: nowrap; }
+.c13-n { font-family: 'Courier New', monospace; font-size: 24px; font-weight: 800; color: #64748B; white-space: nowrap; }
+.c13-ds { margin-top: 6px; height: 82px; font-size: 24px; line-height: 1.35; color: #475569; }
+.c13-gap { margin-top: 6px; height: 629px; }
+.c13-tn { margin-top: 646px; box-sizing: border-box; font-family: 'Courier New', monospace; font-size: 24px; line-height: 1.3; color: #1E40AF; background: #EFF6FF; border: 2px solid #BFDBFE; border-radius: 14px; padding: 5px 14px; white-space: nowrap; }
+section.c13 x-embed.fragment { opacity: 0; visibility: visible; transition: opacity 250ms; }
+section.c13 x-embed.fragment.visible { opacity: 1; visibility: visible; }
+.c13-vis { position: absolute; left: 632px; top: 346px; width: 1200px; height: 629px; box-sizing: border-box; background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; align-items: center; gap: 22px; transition: opacity 250ms; }
+.c13-vis.fragment { opacity: 0; visibility: visible; }
+.c13-vis.fragment.visible { opacity: 1; visibility: visible; }
+.c13-note { font-size: 24px; font-weight: 600; color: #475569; }
+.c13-stg { display: flex; align-items: center; gap: 6px; }
+.c13-col { width: 150px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.c13-box { box-sizing: border-box; background: #FFFFFF; border: 4px solid #3B82F6; border-radius: 6px; animation: c13ring 8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1s); }
+.c13-cap { font-size: 24px; line-height: 1.3; color: #475569; text-align: center; white-space: nowrap; }
+.c13-cap b { color: #0F172A; }
+.c13-arw { font-size: 32px; font-weight: 800; color: #94A3B8; }
+.c13-tail { display: flex; align-items: center; gap: 16px; }
+.c13-avg { font-size: 24px; font-weight: 800; color: #C2410C; background: #FFEDD5; border: 3px solid #F97316; border-radius: 12px; padding: 8px 18px; animation: c13ring 8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1s); }
+.c13-fc { font-size: 24px; font-weight: 800; color: #047857; background: #D1FAE5; border: 3px solid #10B981; border-radius: 12px; padding: 8px 18px; animation: c13ring 8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1s); }
+.c13-capbox { width: 1150px; box-sizing: border-box; background: #EFF6FF; border: 2px solid #3B82F6; border-radius: 12px; padding: 12px 20px; display: flex; flex-direction: column; gap: 6px; }
+.c13-capb { font-size: 24px; font-weight: 800; line-height: 1.35; color: #1D4ED8; text-align: center; }
+.c13-capn { font-size: 24px; line-height: 1.4; color: #475569; text-align: center; }
+.c13-vh { padding: 0; display: block; }
+.c13-feat { position: absolute; left: 20px; top: 206px; width: 120px; box-sizing: border-box; font-size: 24px; font-weight: 800; line-height: 1.3; color: #047857; background: #D1FAE5; border: 2px solid #047857; border-radius: 14px; padding: 12px 0; text-align: center; }
+.c13-bt { position: absolute; width: 520px; font-size: 24px; font-weight: 800; line-height: 1.3; }
+.c13-nm { position: absolute; width: 150px; font-size: 24px; font-weight: 600; line-height: 38px; color: #475569; }
+.c13-val { position: absolute; left: 636px; width: 84px; font-family: 'Courier New', monospace; font-size: 24px; font-weight: 800; line-height: 38px; color: #334155; text-align: right; }
+.c13-thr { position: absolute; top: 172px; width: 180px; font-size: 24px; font-weight: 800; color: #C2410C; text-align: center; }
+.c13-side { position: absolute; top: 314px; width: 180px; font-size: 24px; font-weight: 800; line-height: 1.35; }
+.c13-hcap { position: absolute; left: 20px; top: 526px; width: 1160px; box-sizing: border-box; font-size: 24px; line-height: 1.35; color: #475569; background: #FFF7ED; border: 2px solid #F97316; border-radius: 12px; padding: 8px 16px; text-align: center; }
+.c13-hcap b { color: #C2410C; }
+.c13-exn { position: absolute; left: 20px; top: 12px; width: 1160px; font-size: 24px; font-weight: 800; color: #334155; }
+.c13-dot { position: absolute; top: 244px; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 3px solid #FFFFFF; }
+.c13-res { position: absolute; left: 780px; top: 420px; width: 380px; box-sizing: border-box; font-size: 24px; font-weight: 800; color: #FFFFFF; border-radius: 999px; padding: 8px 12px; text-align: center; }
+.c13-exA { animation: c13ex 12s linear infinite; }
+.c13-exB { opacity: 0; animation: c13ex 12s linear -6s infinite; }
+.c13-dotA { animation: c13ex 12s linear infinite, c13mvA 12s ease-out infinite; }
+.c13-dotB { animation: c13ex 12s linear -6s infinite, c13mvB 12s ease-out -6s infinite; }
+@keyframes c13ring { 0% { box-shadow: 0 0 0 0 rgba(249,115,22,0); } 3%, 11% { box-shadow: 0 0 0 8px rgba(249,115,22,.45); } 14%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); } }
+@keyframes c13ex { 0%, 46% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes c13mvA { 0% { transform: translateX(-66px); } 10%, 100% { transform: translateX(0px); } }
+@keyframes c13mvB { 0% { transform: translateX(-237px); } 10%, 100% { transform: translateX(0px); } }
+.c13-lab { position: absolute; font-size: 24px; font-weight: 800; line-height: 1.3; color: #334155; }
+.c13-labbox { position: absolute; box-sizing: border-box; font-size: 24px; line-height: 1.4; color: #475569; background: #FFF7ED; border: 2px solid #F97316; border-radius: 12px; padding: 10px 18px; text-align: center; }
+.c13-shield { position: absolute; left: 632px; top: 346px; width: 1200px; height: 629px; background: rgba(255,255,255,0.01); }
+
+/* merged factory slide: one slide, each click / -> shows the next step */
+section.mg { padding: 0; background: var(--paper); }
+.mg-host { position: absolute; left: 460px; top: 0px; width: 1460px; height: 1080px; background: var(--paper); }
+.mg-pn { position: absolute; left: 468px; top: 204px; width: 1412px; height: 696px; box-sizing: border-box; background: #FFFFFF; border: 3px solid var(--orange); border-radius: 24px; transition: opacity 250ms; }
+.mg-pn.fragment { opacity: 0; visibility: visible; }
+.mg-pn.fragment.visible { opacity: 1; visibility: visible; }
+.mg-h { position: absolute; left: -3px; top: -183px; width: 1412px; height: 80px; box-sizing: border-box; background: var(--paper); font-size: 44px; font-weight: 800; line-height: 80px; color: var(--ink); white-space: nowrap; }
+.mg-d { position: absolute; left: -3px; top: -99px; width: 1412px; height: 92px; box-sizing: border-box; background: var(--paper); font-size: 26px; line-height: 1.4; color: var(--body); }
+.mg-f { position: absolute; top: 709px; width: 341px; height: 140px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 14px 20px; font-size: 26px; font-weight: 800; line-height: 1.4; color: var(--ink); }
+.mg-f .fl { color: var(--body); }
+.mg-card { position: absolute; box-sizing: border-box; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 16px; padding: 16px 22px; font-size: 24px; line-height: 1.45; color: var(--body); }
+.mg-card b { color: var(--ink); }
+.mg-eyebrow { position: absolute; left: 60px; top: 70px; font-size: 26px; font-weight: 700; color: var(--amber); background: #FFF7ED; border: 2px solid var(--orange); border-radius: 999px; padding: 4px 22px; letter-spacing: 1px; }
+.mg-h1 { position: absolute; left: 60px; top: 110px; width: 1290px; font-size: 80px; font-weight: 900; line-height: 1.15; color: var(--ink); }
+.mg-lead { position: absolute; left: 60px; top: 400px; width: 1200px; font-size: 32px; line-height: 1.5; color: var(--body); }
+.mg-lab { position: absolute; font-size: 24px; font-weight: 800; line-height: 1.3; color: #334155; }
+.mg-pill { position: absolute; box-sizing: border-box; height: 56px; border-radius: 28px; font-size: 24px; font-weight: 800; line-height: 56px; text-align: center; }
+.mg-capbox { position: absolute; box-sizing: border-box; font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--ink); background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 16px; padding: 14px 20px; text-align: center; }
+.mg-thr { animation: mgthr 9s linear infinite; }
+@keyframes mgthr { 0% { transform: translateX(-607px); } 44.4%, 100% { transform: translateX(0px); } }
+.mg-step { position: absolute; box-sizing: border-box; height: 200px; background: #FFFFFF; border: 3px solid #CBD5E1; border-radius: 18px; padding: 22px 24px; font-size: 24px; line-height: 1.5; color: var(--body); animation: mgstep 12s linear infinite; animation-delay: calc(var(--i, 0) * 3s); }
+.mg-step b { color: var(--ink); }
+@keyframes mgstep { 0% { background-color: #FFFFFF; border-color: #CBD5E1; } 2%, 23% { background-color: #FFEDD5; border-color: #F97316; } 25%, 100% { background-color: #FFFFFF; border-color: #CBD5E1; } }
+section.mg x-embed.fragment { opacity: 0; visibility: visible; transition: opacity 250ms; }
+section.mg x-embed.fragment.visible { opacity: 1; visibility: visible; }
+.mg-shield { position: absolute; left: 468px; top: 204px; width: 1412px; height: 696px; background: rgba(255,255,255,0.01); }
+.mg-hint { position: absolute; left: 40px; top: 34px; width: 400px; box-sizing: border-box; font-size: 24px; font-weight: 800; color: #FFFFFF; background: var(--amber); border-radius: 999px; padding: 10px 18px; text-align: center; }
+.nav-it.mg-it { border: 2px solid rgba(249,115,22,0); transition: background-color 250ms, border-color 250ms, color 250ms; }
+.nav-it.mg-it.fragment { opacity: 1; visibility: visible; color: #64748B; font-weight: 600; background: rgba(255,247,237,0); border-color: rgba(249,115,22,0); }
+.nav-it.mg-it.fragment.visible { color: var(--body); }
+.nav-it.mg-it.fragment.visible.current-fragment { color: var(--ink); font-weight: 800; background: #FFF7ED; border-color: var(--orange); }
+.nav-it.mg-ext { color: #94A3B8; border: 2px solid rgba(249,115,22,0); }
+.mg-in { position: relative; width: 1406px; height: 690px; }
+
+/* page shell: the 1920x1080 slide is scaled to fit; single light look on purpose (same as the deck) */
+:root { color-scheme: light; }
+html, body { height: 100%; }
+body { background: #E8EEF6; color: var(--ink); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; box-sizing: border-box; overflow-x: hidden; }
+.wrap { position: relative; margin: 0 auto; }
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--paper); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 30px rgba(15,23,42,.12); }
+.stage p, .stage h1, .stage h2, .stage h3 { margin: 0; }
+.mg-pn { display: none; }
+.mg-pn.cur { display: block; animation: rise 350ms ease-out both; }
+.emb { display: none; }
+.emb.cur { display: block; }
+.ctl { position: absolute; left: 40px; top: 30px; width: 400px; display: flex; gap: 10px; }
+.cb { flex: 1; font: 800 24px 'Noto Sans KR', sans-serif; color: #334155; background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 14px; padding: 10px 0; cursor: pointer; }
+.cb:hover { border-color: var(--orange); color: var(--amber); }
+.cb:disabled { opacity: .4; cursor: default; }
+.cb-play { color: #FFFFFF; background: var(--orange); border-color: var(--orange); }
+.cb-play:hover { color: #FFFFFF; background: var(--amber); }
+.cb-play[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); }
+.cnt { position: absolute; left: 1700px; top: 40px; width: 180px; text-align: right; font: 800 26px 'Courier New', monospace; color: var(--body); }
+.pg-nav button.nav-it, .pg-nav a.nav-it { display: block; width: 100%; text-align: left; font: 600 24px/1.3 'Noto Sans KR', sans-serif; color: #64748B; background: transparent; border: 2px solid transparent; border-radius: 10px; padding: 2px 12px; cursor: pointer; text-decoration: none; box-sizing: border-box; }
+.pg-nav button.nav-it:hover { background: #FFFFFF; border-color: #CBD5E1; }
+.pg-nav button.nav-it.done { color: var(--body); }
+.pg-nav button.nav-it.on { color: var(--ink); font-weight: 800; background: #FFF7ED; border-color: var(--orange); }
+.pg-nav a.nav-it.mg-ext { color: #94A3B8; }
+.pg-nav a.nav-it.mg-ext:hover { color: var(--teal); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.keys { max-width: 1920px; margin: 10px auto 0; font-size: 14px; color: #475569; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .mg-pn.cur { animation: none; } }
+</style>
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+<div class="mg-pn" data-step="0"><div class="mg-in"><h2 class="mg-h">DIGITAL TWIN · LINE 01 · Fruit Factory 발표</h2><p class="mg-d">2026. 11. 27 · 실제 사이트 녹화와 동작 애니메이션<br>클릭하거나 →를 누르면 왼쪽 순서대로 진행합니다</p><h1 class="mg-h1">과일 자동 분류 공장<br>라인 동작과 CNN 처리 과정</h1><p class="mg-lead">사진 한 장이 검사대에 올라 바구니에 담기기까지, 공장 라인과 판정 엔진(CNN)이 각각 어떻게 움직이는가</p></div></div>
+<div class="mg-pn" data-step="1"><div class="mg-in"><h2 class="mg-h">화면 · 서버 · 판정 엔진 · 학습 코드가 하나로 이어진다</h2><p class="mg-d">사진 한 장은 공장 화면에서 서버를 거쳐 CNN의 판정을 받고 바구니로 간다.<br>판정에 쓰는 모델은 학습 코드가 만들어 판정 엔진에 넣는다.</p><p class="mg-f" style="left:-3px;"><span class="fl">사진 경로</span><br>화면 → 서버 → CNN</p><p class="mg-f" style="left:354px;"><span class="fl">판정 요청</span><br>/api/predict</p><p class="mg-f" style="left:711px;"><span class="fl">모델 파일</span><br>inference.pth</p><p class="mg-f" style="left:1068px;"><span class="fl">결과</span><br>바구니 13개</p></div></div>
+<iframe class="emb" data-step="1" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const BX=[{x:40,n:&#x27;공장 화면&#x27;,s:&#x27;브라우저 · 3D 라인&#x27;},{x:400,n:&#x27;서버 API&#x27;,s:&#x27;/api/predict&#x27;},{x:760,n:&#x27;판정 엔진&#x27;,s:&#x27;CNN (deep5)&#x27;},{x:1100,n:&#x27;학습 코드&#x27;,s:&#x27;전처리 → 학습 → 평가&#x27;}];
+function draw(t){
+const cyc=Math.floor(t/8),lt=t%8,n=cyc+(lt&gt;7.4?1:0);
+BX.forEach((b,i)=&gt;{const on=(i===0&amp;&amp;(lt&lt;1||lt&gt;5.6))||(i===1&amp;&amp;((lt&gt;1&amp;&amp;lt&lt;2.2)||(lt&gt;4.4&amp;&amp;lt&lt;5.6)))||(i===2&amp;&amp;lt&gt;2.2&amp;&amp;lt&lt;4.4)||(i===3&amp;&amp;cyc%2===1&amp;&amp;lt&lt;3);
+box(b.x,100,240,150,18,on?C.orL:C.white,on?C.or:C.line,on?4:2);txt(b.n,b.x+120,150,30,C.ink);txt(b.s,b.x+120,200,24,C.body,&#x27;center&#x27;,600);});
+box(40,430,240,120,18,C.white,C.line,2);txt(&#x27;바구니 13개&#x27;,160,475,30,C.ink);txt(&#x27;FRESH · ROTTEN · UNKNOWN&#x27;,160,515,22,C.body,&#x27;center&#x27;,600);
+box(760,430,240,120,18,C.white,C.line,2);txt(&#x27;모델 파일&#x27;,880,475,30,C.ink);txt(&#x27;inference.pth&#x27;,880,515,24,C.body,&#x27;center&#x27;,600,M);
+arrow(285,160,395,160,C.blueM,4);arrow(645,160,755,160,C.blueM,4);arrow(755,205,645,205,C.gr,4);arrow(395,205,285,205,C.gr,4);
+arrow(160,255,160,425,C.belt,4);txt(&#x27;로봇팔&#x27;,220,340,24,C.body,&#x27;left&#x27;,700);
+arrow(1220,255,1010,440,C.belt,4);arrow(880,425,880,255,C.belt,4);txt(&#x27;모델 적용&#x27;,900,340,24,C.body,&#x27;left&#x27;,700);
+if(lt&lt;2.2){const u=ez(lt/2.2);card(lerp(260,700,u),160,C.or);txt(&#x27;사진 전송&#x27;,lerp(260,700,u),122,24,C.orD);}
+else if(lt&lt;4.4){const p=(lt-2.2)/2.2;g.beginPath();g.arc(880,175,90+12*Math.sin(p*20),0,7);g.strokeStyle=C.or;g.lineWidth=3;g.stroke();txt(&#x27;판정 중…&#x27;,880,280,26,C.orD);}
+else if(lt&lt;6.2){const u=ez((lt-4.4)/1.8);const x=lerp(740,240,u);box(x-110,186,220,38,19,C.gr,null);txt(&#x27;Orange · Fresh&#x27;,x,205,24,C.white);}
+else if(lt&lt;7.4){const u=ez((lt-6.2)/1.2);card(160,lerp(270,470,u),C.or);}
+txt(String(n),255,445,26,C.gr,&#x27;center&#x27;,800);
+if(cyc%2===1&amp;&amp;lt&lt;4){const u=ez(lt/2),v=ez((lt-2)/2);const x=lt&lt;2?lerp(1200,900,u):880,y=lt&lt;2?lerp(260,440,u):lerp(440,260,v);box(x-34,y-22,68,44,8,C.blueL,C.blue,2);txt(&#x27;pth&#x27;,x,y,22,C.blue,&#x27;center&#x27;,800,M);}
+txt(&#x27;사진 한 장: 화면 → 서버 → CNN → 결과 → 로봇팔 → 바구니   ·   새 모델: 학습 코드 → 모델 파일 → 판정 엔진&#x27;,690,610,24,C.ink,&#x27;center&#x27;,700);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="2"><div class="mg-in"><h2 class="mg-h">실제 사이트: START부터 바구니까지</h2><p class="mg-d">실제 사이트에서 START를 누르고 약 40초 동안 녹화했다. 왼쪽 대기열,<br>가운데 3D 라인, 오른쪽 검사 카메라, 아래 집계가 함께 움직인다.</p><img class="pg-img" src="site_line.gif" alt="실제 사이트 녹화: 대기열에서 사진 카드가 SCAN, BUFFER, HUB를 거쳐 구역별 로봇팔과 바구니로 가고 아래 FRESH·ROTTEN·TOTAL 숫자가 오른다" style="position:absolute; left:137px; top:13px; width:1132px; height:664px;"><p class="mg-f" style="left:-3px;"><span class="fl">화면 영역</span><br>4개</p><p class="mg-f" style="left:354px;"><span class="fl">로봇팔</span><br>7대</p><p class="mg-f" style="left:711px;"><span class="fl">바구니</span><br>13개</p><p class="mg-f" style="left:1068px;"><span class="fl">컨베이어</span><br>12개 + 허브</p></div></div>
+<div class="mg-pn" data-step="3"><div class="mg-in"><h2 class="mg-h">START: 대기열이 채워지고 한 장씩 투입된다</h2><p class="mg-d">START를 누르면 서버에서 테스트 사진 1,800장 목록을 받는다.<br>스캔과 버퍼가 꽉 차지 않았을 때만 다음 사진을 벨트에 올린다.</p><p class="mg-f" style="left:-3px;"><span class="fl">테스트 사진</span><br>1,800장</p><p class="mg-f" style="left:354px;"><span class="fl">직접 추가</span><br>10MB · jpg/png</p><p class="mg-f" style="left:711px;"><span class="fl">동시 투입</span><br>스캔+버퍼 3장 미만</p><p class="mg-f" style="left:1068px;"><span class="fl">스캔 벨트</span><br>1.35칸/초</p></div></div>
+<iframe class="emb" data-step="3" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+function draw(t){
+const SP=1.8,V=280,SX=900,n=Math.floor(t/SP)+1;
+box(40,80,300,470,22,C.white,C.line,2);txt(&#x27;검사 대기열&#x27;,190,130,30,C.ink);
+txt(String(Math.max(0,1800-n)),190,230,72,C.orD,&#x27;center&#x27;,900,M);txt(&#x27;장 남음&#x27;,190,290,26,C.body,&#x27;center&#x27;,600);
+for(let k=0;k&lt;5;k++)card(190,360+k*36,[C.or,C.yel,C.red,C.gr,C.blueM][(n+k)%5],0.9);
+txt(&#x27;테스트 사진 1,800장&#x27;,190,580,24,C.body,&#x27;center&#x27;,600);
+belt(360,330,1330,330);
+box(SX-60,150,120,90,14,C.ink,null);txt(&#x27;SCAN&#x27;,SX,180,26,C.white);
+txt(&#x27;CAM 02&#x27;,SX,215,22,&#x27;#BFDBFE&#x27;,&#x27;center&#x27;,700);
+txt(&#x27;BUFFER (최대 3장)&#x27;,1150,395,24,C.body);txt(&#x27;→ HUB&#x27;,1290,290,24,C.body);
+let scanning=null;
+for(let k=Math.max(0,n-6);k&lt;n;k++){const age=t-k*SP;let x;
+const a1=(SX-360)/V;if(age&lt;a1)x=360+age*V;else if(age&lt;a1+1){x=SX;scanning=[k,age-a1];}else x=SX+(age-a1-1)*V;
+if(x&lt;1340)card(x,330,[C.or,C.yel,C.red,C.gr,C.blueM][k%5]);}
+if(scanning){const p=scanning[1];g.beginPath();g.arc(SX,330,34+6*Math.sin(p*18),0,7);g.strokeStyle=C.or;g.lineWidth=4;g.stroke();
+const r=[&#x27;Orange · Fresh&#x27;,&#x27;Mango · Stale&#x27;,&#x27;Banana · Fresh&#x27;,&#x27;Unknown&#x27;,&#x27;Tomato · Fresh&#x27;][scanning[0]%5];
+box(SX-130,40,260,50,25,p&gt;0.45?(r===&#x27;Unknown&#x27;?C.yelL:C.grL):C.blueL,null);txt(p&gt;0.45?r:&#x27;Scanning…&#x27;,SX,65,26,p&gt;0.45?(r===&#x27;Unknown&#x27;?C.yel:C.gr):C.blue);}
+box(420,440,860,120,18,C.orL,C.or,2);
+txt(&#x27;스캔 중 + 버퍼 대기 사진이 3장 미만일 때만 새 사진을 올린다&#x27;,850,480,26,C.orD);
+txt(&#x27;이미지 추가로 직접 넣은 사진이 있으면 테스트 사진 대신 그 사진만 검사&#x27;,850,525,24,C.body,&#x27;center&#x27;,600);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="4"><div class="mg-in"><h2 class="mg-h">SCAN: 멈춰서 한 장씩 판정을 요청한다</h2><p class="mg-d">SCAN에서 사진이 멈추면 서버에 판정을 요청한다. 한 번에 한 장만 요청하고,<br>결과가 0.55초 이상 보인 뒤에 다음 구간으로 넘어간다.</p><img class="pg-img" src="site_cam.gif" alt="실제 사이트의 검사 카메라 녹화: Waiting, Scanning, 그리고 Banana Stale, Mango Fresh, Unknown 같은 판정 결과가 바뀐다" style="position:absolute; left:49px; top:13px; width:553px; height:664px;">
+<p class="mg-card" style="left:629px; top:29px; width:750px; height:150px;"><b>Waiting · 대기</b><br>스캔 지점에 사진이 없다. 다음 사진이 벨트를 타고 오는 중</p><p class="mg-card" style="left:629px; top:195px; width:750px; height:150px;"><b>Scanning · 판정 중</b><br>사진이 멈추고 /api/predict로 보낸 상태</p><p class="mg-card" style="left:629px; top:361px; width:750px; height:150px;"><b>결과 표시</b><br>"Mango · Fresh", "Unknown"처럼 표시되고 0.55초 이상 보인다</p><p class="mg-card" style="left:629px; top:527px; width:750px; height:150px;"><b>실패하면</b><br>판정이나 이미지 읽기에 실패하면 라인이 스스로 멈춘다</p><p class="mg-f" style="left:-3px;"><span class="fl">요청</span><br>한 번에 1장</p><p class="mg-f" style="left:354px;"><span class="fl">최소 노출</span><br>0.8초</p><p class="mg-f" style="left:711px;"><span class="fl">결과 표시</span><br>0.55초 이상</p><p class="mg-f" style="left:1068px;"><span class="fl">실패 시</span><br>라인 정지</p></div></div>
+<div class="mg-pn" data-step="5"><div class="mg-in"><h2 class="mg-h">판정 결과에 따라 A · B · C · D 구역으로 갈라진다</h2><p class="mg-d">버퍼는 3칸, 허브는 한 번에 한 장만 옮긴다. 과일 종류에 따라 4개 구역으로 가고,<br>로봇팔이 Fresh · Stale 바구니에 나눠 담는다.</p><p class="mg-f" style="left:-3px;"><span class="fl">A 구역</span><br>Banana · Lemon</p><p class="mg-f" style="left:354px;"><span class="fl">B 구역</span><br>Mango · Orange</p><p class="mg-f" style="left:711px;"><span class="fl">C 구역</span><br>Strawberry · Tomato</p><p class="mg-f" style="left:1068px;"><span class="fl">D 구역</span><br>Unknown</p></div></div>
+<iframe class="emb" data-step="5" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+let seed=7;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+const FR=[[&#x27;Banana&#x27;,&#x27;#EAB308&#x27;],[&#x27;Lemon&#x27;,&#x27;#FDE047&#x27;],[&#x27;Mango&#x27;,&#x27;#F59E0B&#x27;],[&#x27;Orange&#x27;,&#x27;#F97316&#x27;],[&#x27;Strawberry&#x27;,&#x27;#E11D48&#x27;],[&#x27;Tomato&#x27;,&#x27;#DC2626&#x27;]];
+const LY=[40,100,180,240,400,460],ZY=[70,210,430,570],ZN=[&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;,&#x27;D&#x27;];
+const B1=1120,B2=1186;let items=[],last=-1,cnt={f:0,r:0,u:0},bc={};
+function pathFor(it){const z=it.u?3:Math.floor(it.k/2),ly=it.u?570:LY[it.k];return[[40,320],[150,320],[420,320],[480,320],[480,ZY[z]],[860,ZY[z]],[860,ly],[1060,ly]];}
+function posOn(p,d){for(let i=0;i&lt;p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d&lt;=L){const u=L?d/L:0;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}d-=L;}return p[p.length-1];}
+function plen(p){let s=0;for(let i=0;i&lt;p.length-1;i++)s+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return s;}
+let prevT=0,cam=&#x27;대기&#x27;;
+function draw(t){
+const dt=Math.min(0.05,Math.max(0,t-prevT));prevT=t;
+const k=Math.floor(t/2.2);if(k!==last){last=k;const u=rnd()&lt;0.12;items.push({u:u,k:u?0:Math.floor(rnd()*6),fr:rnd()&lt;0.6,d:0,stop:0,state:0,p:0});}
+belt(40,320,480,320);ZY.forEach((zy)=&gt;{belt(480,320,480,zy);belt(480,zy,860,zy);});
+LY.forEach((ly,i)=&gt;{belt(860,ZY[Math.floor(i/2)],860,ly);belt(860,ly,1060,ly);});belt(860,570,1060,570);
+box(440,280,80,80,12,&#x27;#94A3B8&#x27;,null);txt(&#x27;HUB&#x27;,480,320,24,C.white);
+txt(&#x27;SCAN&#x27;,150,365,24,C.ink);txt(&#x27;BUFFER&#x27;,320,365,24,C.ink);
+ZN.forEach((z,i)=&gt;{box(500,ZY[i]-48,36,30,8,C.ink,null);txt(z,518,ZY[i]-33,22,C.white,&#x27;center&#x27;,800);});
+LY.forEach((ly,i)=&gt;{box(B1,ly-20,56,40,8,C.gr,null);box(B2,ly-20,56,40,8,C.red,null);txt(String(bc[i+&#x27;f&#x27;]||0),B1+28,ly,24,C.white,&#x27;center&#x27;,800);txt(String(bc[i+&#x27;s&#x27;]||0),B2+28,ly,24,C.white,&#x27;center&#x27;,800);txt(FR[i][0],1250,ly,24,C.ink,&#x27;left&#x27;,700);});
+box(B1,550,122,40,8,C.yel,null);txt(String(bc.u||0),B1+61,570,24,C.white,&#x27;center&#x27;,800);txt(&#x27;Unknown&#x27;,1250,570,24,C.ink,&#x27;left&#x27;,700);
+txt(&#x27;Fresh&#x27;,B1+28,12,20,C.gr,&#x27;center&#x27;,800);txt(&#x27;Stale&#x27;,B2+28,12,20,C.red,&#x27;center&#x27;,800);
+box(40,110,330,90,16,C.ink,null);txt(&#x27;CAM 02&#x27;,75,135,20,&#x27;#BFDBFE&#x27;,&#x27;left&#x27;,700);txt(cam,205,172,26,C.white,&#x27;center&#x27;,800);
+for(const it of items){const p=pathFor(it),L=plen(p);
+if(it.state===0){const ahead=150-40;if(it.d&lt;ahead){it.d=Math.min(ahead,it.d+260*dt);}else if(!it.scanned){it.stop+=dt;cam=it.stop&lt;0.45?&#x27;Scanning…&#x27;:(it.u?&#x27;Unknown&#x27;:FR[it.k][0]+&#x27; · &#x27;+(it.fr?&#x27;Fresh&#x27;:&#x27;Stale&#x27;));if(it.stop&gt;1.0)it.scanned=true;}else{it.d+=260*dt;}if(it.d&gt;=L){it.state=1;}}
+else if(it.state===1){it.p+=dt/0.8;if(it.p&gt;=1){it.state=2;if(it.u){bc.u=(bc.u||0)+1;cnt.u++;}else{const key=it.k+(it.fr?&#x27;f&#x27;:&#x27;s&#x27;);bc[key]=(bc[key]||0)+1;if(it.fr)cnt.f++;else cnt.r++;}}}
+let x,y;if(it.state===0){[x,y]=posOn(p,it.d);}else if(it.state===1){const ly=p[p.length-1][1],bx=it.u?B1+61:(it.fr?B1+28:B2+28),u=ez(it.p);x=lerp(1060,bx,u);y=ly-60*Math.sin(Math.PI*u);}else continue;
+card(x,y,it.u?&#x27;#7C3AED&#x27;:FR[it.k][1],0.8);}
+items=items.filter(i=&gt;i.state!==2);
+box(40,470,380,140,16,C.white,C.line,2);
+txt(&#x27;FRESH&#x27;,100,505,22,C.gr);txt(String(cnt.f),100,555,40,C.gr,&#x27;center&#x27;,900,M);
+txt(&#x27;ROTTEN&#x27;,225,505,22,C.red);txt(String(cnt.r),225,555,40,C.red,&#x27;center&#x27;,900,M);
+txt(&#x27;UNKNOWN&#x27;,355,505,22,C.yel);txt(String(cnt.u),355,555,40,C.yel,&#x27;center&#x27;,900,M);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="6"><div class="mg-in"><h2 class="mg-h">로봇팔이 과일별 바구니에 나눠 담는다</h2><p class="mg-d">과일별 벨트 끝에 사진이 오면 그 과일의 로봇팔이 집어 초록(Fresh) 또는 빨강(Stale) 바구니에 넣는다.<br>Unknown은 D 구역의 ARM 07이 맡는다.</p><img class="pg-img" src="site_arms.gif" alt="실제 사이트의 A·B·C 구역 녹화: ARM 01부터 ARM 06까지 노란 로봇팔이 사진을 집어 초록 또는 빨강 바구니에 넣는다" style="position:absolute; left:13px; top:29px; width:1380px; height:318px;">
+<p class="mg-card" style="left:13px; top:373px; width:449px; height:150px;"><b>벨트 끝 도착</b><br>과일별 벨트 끝에 사진이 오면 해당 로봇팔이 움직인다</p><p class="mg-card" style="left:478px; top:373px; width:449px; height:150px;"><b>Fresh · Stale</b><br>초록 바구니는 Fresh, 빨강 바구니는 Stale</p><p class="mg-card" style="left:943px; top:373px; width:449px; height:150px;"><b>Unknown</b><br>처음 보는 과일은 D 구역 노랑 바구니로</p><p class="mg-f" style="left:-3px;"><span class="fl">로봇팔</span><br>7대</p><p class="mg-f" style="left:354px;"><span class="fl">바구니</span><br>Fresh 6 · Stale 6 · U 1</p><p class="mg-f" style="left:711px;"><span class="fl">과일별 벨트</span><br>1.55칸/초</p><p class="mg-f" style="left:1068px;"><span class="fl">구역 벨트</span><br>2.4칸/초</p></div></div>
+<div class="mg-pn" data-step="7"><div class="mg-in"><h2 class="mg-h">로봇팔 한 번에 약 5초</h2><p class="mg-d">접근 → 잡기 → 들기 → 옮기기 → 내리기 → 놓기 → 복귀.<br>사이트 코드의 시간 그대로 다시 그렸고, 놓는 순간 바구니 숫자가 오른다.</p><p class="mg-f" style="left:-3px;"><span class="fl">접근 · 잡기 · 들기</span><br>1.55초</p><p class="mg-f" style="left:354px;"><span class="fl">옮기기 · 내리기</span><br>1.55초</p><p class="mg-f" style="left:711px;"><span class="fl">놓기</span><br>0.38초</p><p class="mg-f" style="left:1068px;"><span class="fl">복귀</span><br>1.45초</p></div></div>
+<iframe class="emb" data-step="7" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:295px; width:1380px; height:514px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+var W=1664,H=620,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){var r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));g.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+var F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;;
+var BX=860,BY=420,L1=250,L2=220;
+var S=[740,190],P=[560,318],LI=[560,160],A=[1180,160],D=[1180,292];
+var PH=[[&#x27;접근&#x27;,0.55],[&#x27;잡기&#x27;,0.4],[&#x27;들기&#x27;,0.6],[&#x27;옮기기&#x27;,0.9],[&#x27;내리기&#x27;,0.65],[&#x27;놓기&#x27;,0.38],[&#x27;복귀&#x27;,1.45]];
+var T=0;PH.forEach(function(p){T+=p[1];});var CYC=T+0.5;
+function lerp(a,b,u){return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function arc(a,b,u,h){var p=lerp(a,b,ez(u));p[1]-=h*Math.sin(Math.PI*Math.max(0,Math.min(1,u)));return p;}
+function tip(t){
+ if(t&lt;0.55)return [lerp(S,P,ez(t/0.55)),false,0];
+ if(t&lt;0.95)return [P,t&gt;0.69,1];
+ if(t&lt;1.55)return [lerp(P,LI,ez((t-0.95)/0.6)),true,2];
+ if(t&lt;2.45)return [arc(LI,A,(t-1.55)/0.9,40),true,3];
+ if(t&lt;3.10)return [lerp(A,D,ez((t-2.45)/0.65)),true,4];
+ if(t&lt;3.48)return [D,t&lt;3.28,5];
+ if(t&lt;4.93)return [arc(D,S,(t-3.48)/1.45,30),false,6];
+ return [S,false,6];}
+function ik(p){var dx=p[0]-BX,dy=p[1]-BY,d=Math.min(Math.hypot(dx,dy),L1+L2-1),a=Math.atan2(dy,dx);
+ var c=(d*d-L1*L1-L2*L2)/(2*L1*L2),e=Math.acos(Math.max(-1,Math.min(1,c))),best=null;
+ [1,-1].forEach(function(s){var sh=a-Math.atan2(s*L2*Math.sin(e),L1+L2*Math.cos(e));var el=[BX+L1*Math.cos(sh),BY+L1*Math.sin(sh)];if(!best||el[1]&lt;best[1])best=el;});return best;}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function card(cx,cy){rr(cx-38,cy-28,76,56,10);g.fillStyle=&#x27;#FFFFFF&#x27;;g.fill();g.lineWidth=3;g.strokeStyle=&#x27;#0F172A&#x27;;g.stroke();g.beginPath();g.arc(cx,cy,17,0,7);g.fillStyle=&#x27;#F97316&#x27;;g.fill();}
+function txt(s,x,y,size,col,al,w){g.font=(w||700)+&#x27; &#x27;+size+&#x27;px &#x27;+F;g.fillStyle=col;g.textAlign=al||&#x27;left&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+var t0=performance.now();
+let LS=0;function draw(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(draw);return;}LS=now;
+ var el=(now-t0)/1000,t=el%CYC,n=Math.floor(el/CYC)+(t&gt;=3.28?1:0);
+ g.clearRect(0,0,W,H);g.fillStyle=&#x27;#F8FAFC&#x27;;g.fillRect(0,0,W,H);
+ g.strokeStyle=&#x27;rgba(148,163,184,0.18)&#x27;;g.lineWidth=1;
+ for(var x=0;x&lt;W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,470);g.stroke();}
+ for(var y=0;y&lt;470;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+ rr(160,346,500,40,10);g.fillStyle=&#x27;#475569&#x27;;g.fill();
+ for(var k=0;k&lt;12;k++){g.fillStyle=&#x27;#64748B&#x27;;g.fillRect(176+k*40,352,20,28);}
+ txt(&#x27;과일별 벨트&#x27;,410,420,26,&#x27;#334155&#x27;,&#x27;center&#x27;);
+ rr(1100,300,160,110,12);g.fillStyle=&#x27;#16A34A&#x27;;g.fill();
+ txt(String(n),1180,355,40,&#x27;#FFFFFF&#x27;,&#x27;center&#x27;,900);
+ txt(&#x27;Fresh 바구니&#x27;,1180,440,26,&#x27;#334155&#x27;,&#x27;center&#x27;);
+ rr(818,420,84,50,8);g.fillStyle=&#x27;#334155&#x27;;g.fill();
+ var r=tip(t),p=r[0],closed=r[1],ph=r[2];
+ var carry=(t&gt;0.69&amp;&amp;t&lt;3.28);
+ if(!carry&amp;&amp;t&lt;0.69)card(560,352);
+ if(t&gt;=3.48){var u=ez((t-3.48)/1.45);card(240+320*u,352);}
+ var e=ik(p);
+ g.lineCap=&#x27;round&#x27;;
+ g.strokeStyle=&#x27;#0F172A&#x27;;g.lineWidth=34;g.beginPath();g.moveTo(BX,BY);g.lineTo(e[0],e[1]);g.lineTo(p[0],p[1]);g.stroke();
+ g.strokeStyle=&#x27;#F2C230&#x27;;g.lineWidth=26;g.beginPath();g.moveTo(BX,BY);g.lineTo(e[0],e[1]);g.lineTo(p[0],p[1]);g.stroke();
+ [[BX,BY],e].forEach(function(j){g.beginPath();g.arc(j[0],j[1],17,0,7);g.fillStyle=&#x27;#334155&#x27;;g.fill();g.beginPath();g.arc(j[0],j[1],7,0,7);g.fillStyle=&#x27;#CBD5E1&#x27;;g.fill();});
+ var o=closed?14:26;g.strokeStyle=&#x27;#334155&#x27;;g.lineWidth=8;
+ g.beginPath();g.moveTo(p[0]-o,p[1]);g.lineTo(p[0]-o,p[1]+34);g.moveTo(p[0]+o,p[1]);g.lineTo(p[0]+o,p[1]+34);g.moveTo(p[0]-o,p[1]);g.lineTo(p[0]+o,p[1]);g.stroke();
+ if(carry)card(p[0],p[1]+34);
+ txt(&#x27;t = &#x27;+t.toFixed(2)+&#x27;초&#x27;,40,50,32,&#x27;#0F172A&#x27;,&#x27;left&#x27;,800);
+ txt(&#x27;지금: &#x27;+(ph&lt;7?PH[ph][0]:&#x27;대기&#x27;),40,100,32,&#x27;#C2410C&#x27;,&#x27;left&#x27;,800);
+ var x0=120,bw=1424,acc=0;
+ PH.forEach(function(q,i){var w=q[1]/T*bw;rr(x0+acc+2,500,w-4,64,10);g.fillStyle=(i===ph)?&#x27;#C2410C&#x27;:(i%2?&#x27;#0F172A&#x27;:&#x27;#1D4ED8&#x27;);g.fill();txt(q[0],x0+acc+w/2,532,26,&#x27;#FFFFFF&#x27;,&#x27;center&#x27;);acc+=w;});
+ var px=x0+Math.min(t,T)/T*bw;g.fillStyle=&#x27;#F97316&#x27;;g.fillRect(px-3,486,6,92);
+ txt(&#x27;0초&#x27;,x0,596,24,&#x27;#475569&#x27;,&#x27;left&#x27;,500);txt(&#x27;약 4.9초&#x27;,x0+bw,596,24,&#x27;#475569&#x27;,&#x27;right&#x27;,500);
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="8"><div class="mg-in"><h2 class="mg-h">바구니에 들어가는 순간 집계가 오른다</h2><p class="mg-d">13개 바구니는 구역별로 나뉘고, FRESH · ROTTEN · UNKNOWN · TOTAL은 판정이 아니라 바구니에 넣는 순간 오른다.<br>맨 아래 상태줄은 라인 전체를 한 줄로 보여준다.</p><p class="mg-f" style="left:-3px;"><span class="fl">FRESH</span><br>Fresh 바구니</p><p class="mg-f" style="left:354px;"><span class="fl">ROTTEN</span><br>Stale 바구니</p><p class="mg-f" style="left:711px;"><span class="fl">UNKNOWN</span><br>노랑 바구니</p><p class="mg-f" style="left:1068px;"><span class="fl">바구니 기록</span><br>새로고침 시 사라짐</p></div></div>
+<iframe class="emb" data-step="8" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const ZG=[[&#x27;A&#x27;,&#x27;ARM 01 · 02&#x27;,[&#x27;Banana&#x27;,&#x27;Lemon&#x27;]],[&#x27;B&#x27;,&#x27;ARM 03 · 04&#x27;,[&#x27;Mango&#x27;,&#x27;Orange&#x27;]],[&#x27;C&#x27;,&#x27;ARM 05 · 06&#x27;,[&#x27;Strawberry&#x27;,&#x27;Tomato&#x27;]],[&#x27;D&#x27;,&#x27;ARM 07&#x27;,[&#x27;Unknown&#x27;]]];
+let bc2={},tot={f:0,r:0,u:0},lastK=-1,drop=null,s2=11;function r2(){s2=(s2*1103515245+12345)%2147483648;return s2/2147483648;}
+function bpos(z,f,c){const x=40+z*335,y=150+f*120;return z===3?[x+20,y]:[x+20+c*150,y];}
+function draw(t){
+const k=Math.floor(t/0.9),ph=(t%0.9)/0.9;
+if(k!==lastK){if(drop){const key=drop.key;bc2[key]=(bc2[key]||0)+1;if(drop.z===3)tot.u++;else if(drop.c===0)tot.f++;else tot.r++;}lastK=k;const z=r2()&lt;0.1?3:Math.floor(r2()*3);drop={z:z,f:z===3?0:Math.floor(r2()*2),c:z===3?0:(r2()&lt;0.6?0:1)};drop.key=drop.z+&#x27;-&#x27;+drop.f+&#x27;-&#x27;+drop.c;}
+ZG.forEach((zg,z)=&gt;{const x=40+z*335;box(x,30,315,400,18,C.white,C.line,2);txt(zg[0]+&#x27; 구역&#x27;,x+20,62,26,C.ink,&#x27;left&#x27;,800);txt(zg[1],x+295,62,22,C.body,&#x27;right&#x27;,600);
+zg[2].forEach((nm,f)=&gt;{const yy=150+f*120;txt(nm,x+20,yy-32,24,C.ink,&#x27;left&#x27;,700);
+const cols=z===3?[0]:[0,1];cols.forEach(c=&gt;{const p=bpos(z,f,c),w=z===3?275:130,col=z===3?C.yel:(c===0?C.gr:C.red);box(p[0],p[1]-10,w,64,10,col,null);
+txt((z===3?&#x27;Unknown &#x27;:(c===0?&#x27;Fresh &#x27;:&#x27;Stale &#x27;))+(bc2[z+&#x27;-&#x27;+f+&#x27;-&#x27;+c]||0),p[0]+w/2,p[1]+22,26,C.white,&#x27;center&#x27;,800);});});});
+if(drop){const p=bpos(drop.z,drop.f,drop.c),w=drop.z===3?275:130,u=ez(ph*1.4);card(p[0]+w/2,lerp(-20,p[1]-30,u),drop.z===3?&#x27;#7C3AED&#x27;:C.or,0.9);}
+[[&#x27;FRESH&#x27;,tot.f,C.gr],[&#x27;ROTTEN&#x27;,tot.r,C.red],[&#x27;UNKNOWN&#x27;,tot.u,C.yel],[&#x27;TOTAL&#x27;,tot.f+tot.r+tot.u,C.ink]].forEach((v,i)=&gt;{const x=40+i*335;box(x,450,315,100,16,C.white,C.line,2);txt(v[0],x+30,500,24,v[2],&#x27;left&#x27;,800);txt(String(v[1]),x+285,500,44,v[2],&#x27;right&#x27;,900,M);});
+const st=[&#x27;검사 중&#x27;,&#x27;이동 중&#x27;,&#x27;넘김 대기&#x27;][k%3],bf=k%4,arm=1+k%3;
+txt(&#x27;스캐너 &#x27;+st+&#x27; · 버퍼 &#x27;+bf+&#x27;/3 · 로봇팔 &#x27;+arm+&#x27;/7 가동 · 분기 대기 &#x27;+(k%2)+&#x27;장 · 허브 &#x27;+(k%3)+&#x27;/5&#x27;,690,600,24,C.ink,&#x27;center&#x27;,700,M);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="9"><div class="mg-in"><h2 class="mg-h">멈춰도 버리지 않고, 결과는 ZIP으로 남긴다</h2><p class="mg-d">STOP은 움직임만 멈추고, 오류가 나면 스스로 멈췄다가 START로 다시 시도한다.<br>바구니 기록은 브라우저에만 있으니 ZIP으로 내려받는다.</p><p class="mg-f" style="left:-3px;"><span class="fl">STOP</span><br>일시 정지</p><p class="mg-f" style="left:354px;"><span class="fl">오류</span><br>자동 정지 → 재시도</p><p class="mg-f" style="left:711px;"><span class="fl">ZIP</span><br>과일 · 신선도 폴더</p><p class="mg-f" style="left:1068px;"><span class="fl">CSV</span><br>사진별 판정 기록</p></div></div>
+<iframe class="emb" data-step="9" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const NS={STANDBY:[110,300],RUNNING:[380,300],STOPPED:[380,90],&#x27;오류&#x27;:[380,510],&#x27;완료&#x27;:[650,300]};
+const SEQ=[[&#x27;STANDBY&#x27;,&#x27;RUNNING&#x27;,&#x27;START를 누르면 테스트 사진을 불러와 라인이 돈다&#x27;],[&#x27;RUNNING&#x27;,&#x27;STOPPED&#x27;,&#x27;STOP: 움직임만 멈춘다. 대기열 · 바구니는 그대로&#x27;],[&#x27;STOPPED&#x27;,&#x27;RUNNING&#x27;,&#x27;다시 START: 멈춘 자리부터 이어서&#x27;],[&#x27;RUNNING&#x27;,&#x27;오류&#x27;,&#x27;판정 실패나 이미지 오류가 나면 스스로 멈춘다&#x27;],[&#x27;오류&#x27;,&#x27;RUNNING&#x27;,&#x27;START: 실패한 사진부터 다시 시도&#x27;],[&#x27;RUNNING&#x27;,&#x27;완료&#x27;,&#x27;남은 사진이 없으면 “모든 이미지 검사 완료”&#x27;],[&#x27;완료&#x27;,&#x27;STANDBY&#x27;,&#x27;바구니 기록은 새로고침하면 사라진다 → ZIP으로 저장&#x27;]];
+const ZL=[&#x27;fruit-classification_날짜.zip&#x27;,&#x27;├ Banana/Fresh/ …&#x27;,&#x27;├ Banana/Stale/ …&#x27;,&#x27;├ … 6종 × Fresh · Stale&#x27;,&#x27;├ Unknown/ …&#x27;,&#x27;└ classification.csv&#x27;];
+function draw(t){
+const i=Math.floor(t/2.4)%SEQ.length,lt=t%2.4,s=SEQ[i],a=NS[s[0]],b=NS[s[1]],u=ez(lt/0.8);
+[[&#x27;STANDBY&#x27;,&#x27;STANDBY&#x27;],[&#x27;RUNNING&#x27;,&#x27;RUNNING&#x27;],[&#x27;STOPPED&#x27;,&#x27;STOPPED&#x27;],[&#x27;오류&#x27;,&#x27;오류&#x27;],[&#x27;완료&#x27;,&#x27;완료&#x27;]].forEach(([key,lab])=&gt;{const p=NS[key],on=key===s[1]&amp;&amp;lt&gt;0.8;box(p[0]-100,p[1]-36,200,72,36,on?C.or:C.white,on?C.or:C.line,3);txt(lab,p[0],p[1],26,on?C.white:C.ink);});
+g.setLineDash([8,8]);[[&#x27;STANDBY&#x27;,&#x27;RUNNING&#x27;],[&#x27;RUNNING&#x27;,&#x27;STOPPED&#x27;],[&#x27;RUNNING&#x27;,&#x27;오류&#x27;],[&#x27;RUNNING&#x27;,&#x27;완료&#x27;]].forEach(([p1,p2])=&gt;{const A=NS[p1],B=NS[p2];g.strokeStyle=C.line;g.lineWidth=3;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();});g.setLineDash([]);
+g.beginPath();g.arc(lerp(a[0],b[0],u),lerp(a[1],b[1],u),14,0,7);g.fillStyle=C.blue;g.fill();
+box(20,590,740,46,23,C.orL,null);txt(s[2],390,613,24,C.orD);
+box(800,30,560,590,20,C.white,C.line,2);txt(&#x27;ZIP 다운로드&#x27;,830,72,30,C.ink,&#x27;left&#x27;,800);
+const nz=Math.min(ZL.length,Math.floor((t%8)/0.6)+1);ZL.slice(0,nz).forEach((l,j)=&gt;txt(l,830,130+j*50,24,j===0?C.orD:C.ink,&#x27;left&#x27;,700,M));
+txt(&#x27;classification.csv 열&#x27;,830,450,24,C.blue,&#x27;left&#x27;,800);txt(&#x27;과일 · 신선도 · 원래 파일명&#x27;,830,495,24,C.body,&#x27;left&#x27;,600);txt(&#x27;ZIP 경로 · 출처 · 성공 여부&#x27;,830,535,24,C.body,&#x27;left&#x27;,600);
+txt(&#x27;브라우저에서 바로 만든다&#x27;,830,585,24,C.body,&#x27;left&#x27;,600);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="10"><div class="mg-in"><h2 class="mg-h">화면과 CNN은 /api/predict 한 번으로 이어진다</h2><p class="mg-d">SCAN에서 보낸 사진을 서버가 전처리해 CNN에 넣고,<br>CNN이 낸 과일 · 신선도 · Unknown 점수를 화면이 받아 로봇팔을 움직인다.</p><p class="mg-f" style="left:-3px;"><span class="fl">지금 사이트</span><br>base · 입력 128</p><p class="mg-f" style="left:354px;"><span class="fl">학습 코드</span><br>deep5 · 배경 제거</p><p class="mg-f" style="left:711px;"><span class="fl">Unknown</span><br>자동 선택</p><p class="mg-f" style="left:1068px;"><span class="fl">사이트 반영</span><br>백엔드 추후 수정</p></div></div>
+<iframe class="emb" data-step="10" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const LX=[200,690,1180],LN=[&#x27;공장 화면&#x27;,&#x27;서버 API&#x27;,&#x27;판정 엔진 (CNN)&#x27;];
+const MSG=[[0,1,&#x27;POST /api/predict (사진)&#x27;,160],[1,2,&#x27;배경 제거 · 크기 맞춤 · 숫자로&#x27;,240],[2,2,&#x27;deep5 → 특징 128개&#x27;,320],[2,1,&#x27;과일 6 · 신선도 2 · Unknown 점수&#x27;,400],[1,0,&#x27;Orange · Fresh (JSON)&#x27;,480],[0,0,&#x27;CAM 02 표시 → 로봇팔 → 바구니&#x27;,560]];
+function draw(t){
+const lt=t%9,n=Math.min(MSG.length,Math.floor(lt/1.2)+1),fr=(lt%1.2)/0.8;
+LX.forEach((x,i)=&gt;{box(x-150,20,300,64,16,C.ink,null);txt(LN[i],x,52,26,C.white);g.setLineDash([6,8]);g.strokeStyle=C.line;g.lineWidth=3;g.beginPath();g.moveTo(x,90);g.lineTo(x,620);g.stroke();g.setLineDash([]);});
+MSG.slice(0,n).forEach((m,j)=&gt;{const u=j===n-1?ez(fr):1,x1=LX[m[0]],x2=LX[m[1]],y=m[3],col=m[0]&lt;m[1]?C.blueM:(m[0]&gt;m[1]?C.gr:C.or);
+if(m[0]===m[1]){box(x1-14,y-26,28,52,6,col,null);txt(m[2],x1+(m[0]===0?40:-40),y,24,C.ink,m[0]===0?&#x27;left&#x27;:&#x27;right&#x27;,700);}
+else{const xe=lerp(x1,x2,u);arrow(x1,y,xe,y,col,4);if(u&gt;0.3)txt(m[2],(x1+x2)/2,y-24,24,C.ink,&#x27;center&#x27;,700);}});
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="11"><div class="mg-in"><h2 class="mg-h">데이터셋: 학습한 사진과 학습하지 않은 사진</h2><p class="mg-d">FRUIT-16K의 6종으로 학습하고,<br>학습하지 않은 과일 2종과 다른 출처의 FruitVision 사진으로 따로 평가한다.</p><svg aria-label="데이터셋 설명" style="position:absolute; left:20px; top:20px; width:1366px; height:664px;" width="1366" height="664" viewBox="0 0 1366 664"><rect x="0" y="0" width="660" height="500" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2"/><text x="18" y="16" font-size="23" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">학습한 데이터 · FRUIT-16K 6종</text><text x="18" y="50" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">바나나 · 레몬 · 망고 · 오렌지 · 딸기 · 토마토</text><text x="18" y="84" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">신선(F) · 상함(S) 각 1,000장 → 12,000장 · 74.5 MB</text><text x="18" y="118" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">학습 8,400 · 검증 1,800 · 테스트 1,800</text><text x="18" y="152" font-size="21" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">검증은 Unknown 기준값을 정할 때 쓴다</text><text x="18" y="186" font-size="10" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="400" dominant-baseline="hanging"></text><text x="18" y="220" font-size="23" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">FRUIT-16K의 특성</text><text x="18" y="254" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">전체 16,000장 · 100 MB · 모두 224 × 224 JPEG</text><text x="18" y="288" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">과일 8종 × 신선 · 상함 × 1,000장, 단순한 배경</text><text x="18" y="322" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">중복 있음: 신선한 레몬 1,000장 중</text><text x="18" y="356" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">서로 다른 사진은 555장</text><rect x="680" y="0" width="686" height="200" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/><text x="698" y="16" font-size="23" fill="#1D4ED8" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">학습하지 않은 데이터 ① FRUIT-16K Lulo · Tamarillo</text><text x="698" y="50" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">2종 × 신선 · 상함 = 4,000장 · 25.5 MB · 224 × 224</text><text x="698" y="84" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">학습과 기준값에는 쓰지 않고</text><text x="698" y="118" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">처음 보는 과일 탐지 평가에만 쓴다</text><rect x="680" y="216" width="686" height="284" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/><text x="698" y="232" font-size="23" fill="#1D4ED8" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">학습하지 않은 데이터 ② FruitVision</text><text x="698" y="266" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">사과 · 바나나 · 포도 · 망고 · 오렌지, 신선 · 부패 6,978장</text><text x="698" y="300" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">학습한 과일(바나나 · 망고 · 오렌지) 4,183장</text><text x="698" y="334" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">처음 보는 과일(사과 · 포도) 2,795장</text><text x="698" y="368" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">6,978장 · 644 MB · 크기 455가지 (가장 많은 960 × 1280)</text><text x="698" y="402" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">가로 633 ~ 4,160 · 세로 718 ~ 4,472 px · 실제 촬영 환경</text><rect x="0" y="516" width="1366" height="148" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><text x="18" y="532" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">출처</text><text x="18" y="566" font-size="21" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">FRUIT-16K — Pachon Suescun 외 (2020), Mendeley Data, DOI 10.17632/6ps7gtp2wg.1, CC BY 4.0</text><text x="18" y="600" font-size="21" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">FruitVision — Bijoy 외 (2025), Mendeley Data, DOI 10.17632/xkbjx8959c.2 · 포르말린 처리 사진은 쓰지 않음</text></svg><p class="mg-f" style="left:-3px;"><span class="fl">학습한 데이터</span><br>12,000장 · 224 × 224</p><p class="mg-f" style="left:354px;"><span class="fl">처음 보는 과일</span><br>4,000장 (2종)</p><p class="mg-f" style="left:711px;"><span class="fl">다른 출처 사진</span><br>6,978장 · 644 MB</p><p class="mg-f" style="left:1068px;"><span class="fl">나누기</span><br>70 : 15 : 15</p></div></div>
+<div class="mg-pn" data-step="12"><div class="mg-in"><h2 class="mg-h">학습: 손실이 줄도록 필터 숫자를 고친다</h2><p class="mg-d">학습 사진으로 과일과 신선도를 맞히게 하고, 틀린 만큼(손실) 필터 숫자를 조금씩 고친다.<br>오른쪽 그래프는 224 실험의 실제 30에폭 기록이다.</p><p class="mg-f" style="left:-3px;"><span class="fl">학습 · 검증 · 테스트</span><br>8400 · 1800 · 1800</p><p class="mg-f" style="left:354px;"><span class="fl">에폭</span><br>30 (조기 종료 10)</p><p class="mg-f" style="left:711px;"><span class="fl">최종 검증 손실</span><br>0.0089</p><p class="mg-f" style="left:1068px;"><span class="fl">학습률</span><br>0.001 → 0.00006</p></div></div>
+<iframe class="emb" data-step="12" title="동작 애니메이션" sandbox="allow-scripts" style="position:absolute; left:484px; top:230px; width:1380px; height:644px; border:0;" data-src="&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F8FAFC}canvas{display:block;width:100%;height:100%}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const W=1380,H=644,cv=document.getElementById(&#x27;c&#x27;),g=cv.getContext(&#x27;2d&#x27;);
+function fit(){const r=cv.getBoundingClientRect(),d=1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));}
+fit();window.addEventListener(&#x27;resize&#x27;,fit);
+const F=&#x27;&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif&#x27;,M=&#x27;Consolas,&quot;Courier New&quot;,monospace&#x27;;
+const C={ink:&#x27;#0F172A&#x27;,body:&#x27;#475569&#x27;,mute:&#x27;#94A3B8&#x27;,line:&#x27;#CBD5E1&#x27;,bg:&#x27;#F8FAFC&#x27;,blue:&#x27;#1D4ED8&#x27;,blueL:&#x27;#DBEAFE&#x27;,blueM:&#x27;#3B82F6&#x27;,or:&#x27;#F97316&#x27;,orD:&#x27;#C2410C&#x27;,orL:&#x27;#FFEDD5&#x27;,gr:&#x27;#16A34A&#x27;,grL:&#x27;#DCFCE7&#x27;,red:&#x27;#DC2626&#x27;,redL:&#x27;#FEE2E2&#x27;,yel:&#x27;#CA8A04&#x27;,yelL:&#x27;#FEF9C3&#x27;,white:&#x27;#FFFFFF&#x27;,belt:&#x27;#64748B&#x27;};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function box(x,y,w,h,r,fill,stroke,lw){rr(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.lineWidth=lw||2;g.strokeStyle=stroke;g.stroke();}}
+function txt(s,x,y,size,col,al,wt,font){g.font=(wt||700)+&#x27; &#x27;+size+&#x27;px &#x27;+(font||F);g.fillStyle=col;g.textAlign=al||&#x27;center&#x27;;g.textBaseline=&#x27;middle&#x27;;g.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1),h=16;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw||4;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*h*0.7,y2-Math.sin(a)*h*0.7);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));g.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));g.closePath();g.fill();}
+function ez(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+function lerp(a,b,u){return a+(b-a)*u;}
+function card(x,y,col,s){s=s||1;box(x-24*s,y-18*s,48*s,36*s,7*s,C.white,C.ink,2);g.beginPath();g.arc(x,y,11*s,0,7);g.fillStyle=col;g.fill();}
+function belt(x1,y1,x2,y2){g.strokeStyle=C.belt;g.lineWidth=26;g.lineCap=&#x27;round&#x27;;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+let T0=performance.now();
+let LS=0;function loop(now){const q=cv.getBoundingClientRect();if(Math.round(q.width)!==cv.width||Math.round(q.height)!==cv.height)fit();if(now-LS&lt;33){requestAnimationFrame(loop);return;}LS=now;const t=(now-T0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);try{draw(t);}catch(e){}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const D=[[1,1.1932,1.1476,80.5,74.33,0.001],[2,0.7858,0.5635,85.72,93.78,0.001],[3,0.5797,0.3317,93.89,96.5,0.001],[4,0.4576,0.3352,91.94,96.78,0.001],[5,0.3252,0.2047,96.94,97.39,0.001],[6,0.2824,0.2729,93.44,98.17,0.001],[7,0.2192,0.1845,95.94,97.89,0.001],[8,0.1921,0.1473,96.5,98.72,0.001],[9,0.1954,0.0605,99.17,99.17,0.001],[10,0.1489,0.0725,98.72,99.06,0.001],[11,0.1283,0.0726,98.67,98.89,0.001],[12,0.1395,0.0482,99.17,99.67,0.001],[13,0.1243,0.0362,99.44,99.61,0.001],[14,0.115,0.058,99.28,98.94,0.001],[15,0.115,0.1081,98.94,97.83,0.001],[16,0.1033,0.4412,94.94,93.89,0.001],[17,0.0493,0.0158,99.72,99.83,0.0005],[18,0.0347,0.0219,99.67,99.89,0.0005],[19,0.0647,0.0244,99.5,99.89,0.0005],[20,0.0458,0.0335,99.5,99.67,0.0005],[21,0.0273,0.0101,99.72,100.0,0.00025],[22,0.0231,0.0137,99.83,99.83,0.00025],[23,0.0249,0.0158,99.78,99.56,0.00025],[24,0.0231,0.0127,99.78,99.83,0.00025],[25,0.0175,0.0079,99.83,100.0,0.000125],[26,0.0191,0.0078,99.78,100.0,0.000125],[27,0.0169,0.0108,99.72,100.0,0.000125],[28,0.0177,0.0082,99.78,100.0,0.000125],[29,0.0193,0.0087,99.78,99.94,0.000125],[30,0.0125,0.0089,99.78,99.94,6.3e-05]];
+function draw(t){
+const n=Math.min(D.length,Math.floor((t%10)/0.2)+1);
+box(20,20,420,604,18,C.white,C.line,2);txt(&#x27;데이터 나누기&#x27;,40,60,28,C.ink,&#x27;left&#x27;,800);
+[[70,C.blue],[15,C.or],[15,C.gr]].reduce((x0,v)=&gt;{const w=v[0]*3.8;box(x0,90,w-4,40,8,v[1],null);return x0+w;},40);
+txt(&#x27;70% 학습 8,400&#x27;,40,158,22,C.blue,&#x27;left&#x27;,800);txt(&#x27;15% 검증 · 15% 테스트 1,800씩&#x27;,40,188,22,C.orD,&#x27;left&#x27;,800);
+txt(&#x27;늘리기&#x27;,40,215,26,C.ink,&#x27;left&#x27;,800);txt(&#x27;좌우 뒤집기 · 15° 회전&#x27;,40,252,24,C.body,&#x27;left&#x27;,600);
+txt(&#x27;손실&#x27;,40,305,26,C.ink,&#x27;left&#x27;,800);txt(&#x27;과일 CE + 신선도 CE&#x27;,40,342,24,C.body,&#x27;left&#x27;,600);
+txt(&#x27;최적화&#x27;,40,395,26,C.ink,&#x27;left&#x27;,800);txt(&#x27;Adam · 학습률 0.001&#x27;,40,432,24,C.body,&#x27;left&#x27;,600);txt(&#x27;2에폭 정체 시 학습률 ½&#x27;,40,467,24,C.body,&#x27;left&#x27;,600);
+txt(&#x27;멈추기&#x27;,40,520,26,C.ink,&#x27;left&#x27;,800);txt(&#x27;Dropout 0.3 · 10에폭 정체 시&#x27;,40,557,24,C.body,&#x27;left&#x27;,600);txt(&#x27;조기 종료 · 최고 모델 저장&#x27;,40,592,24,C.body,&#x27;left&#x27;,600);
+const X0=540,X1=1340,Y0=80,Y1=520,lx=e=&gt;X0+(e-1)/29*(X1-X0),ly=v=&gt;Y1-(Math.log10(Math.max(v,0.005))-Math.log10(0.005))/(Math.log10(1.5)-Math.log10(0.005))*(Y1-Y0);
+box(470,20,890,604,18,C.white,C.line,2);
+[1,0.1,0.01].forEach(v=&gt;{g.strokeStyle=&#x27;#E2E8F0&#x27;;g.lineWidth=1.5;g.beginPath();g.moveTo(X0,ly(v));g.lineTo(X1,ly(v));g.stroke();txt(String(v),X0-12,ly(v),22,C.mute,&#x27;right&#x27;,600,M);});
+[1,10,20,30].forEach(e=&gt;txt(String(e),lx(e),Y1+28,22,C.mute,&#x27;center&#x27;,600,M));txt(&#x27;에폭&#x27;,X1,Y1+62,22,C.mute,&#x27;right&#x27;,700);
+for(let i=1;i&lt;n;i++){if(D[i][5]&lt;D[i-1][5]){g.setLineDash([6,6]);g.strokeStyle=C.or;g.lineWidth=2;g.beginPath();g.moveTo(lx(D[i][0]),Y0);g.lineTo(lx(D[i][0]),Y1);g.stroke();g.setLineDash([]);txt(&#x27;½&#x27;,lx(D[i][0])+12,Y0+14,22,C.orD,&#x27;left&#x27;,800);}}
+[[1,C.blue,&#x27;학습 손실&#x27;],[2,C.or,&#x27;검증 손실&#x27;]].forEach(([c,col])=&gt;{g.strokeStyle=col;g.lineWidth=4;g.lineJoin=&#x27;round&#x27;;g.beginPath();for(let i=0;i&lt;n;i++){const x=lx(D[i][0]),y=ly(D[i][c]);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});
+const r=D[n-1];txt(&#x27;학습 손실&#x27;,560,50,24,C.blue,&#x27;left&#x27;,800);txt(&#x27;검증 손실&#x27;,720,50,24,C.or,&#x27;left&#x27;,800);
+txt(&#x27;에폭 &#x27;+r[0]+&#x27; · 검증 손실 &#x27;+r[2].toFixed(4)+&#x27; · 과일 &#x27;+r[3].toFixed(1)+&#x27;% · 신선도 &#x27;+r[4].toFixed(1)+&#x27;%&#x27;,915,596,22,C.ink,&#x27;center&#x27;,700,M);
+}
+&lt;/script&gt;"></iframe>
+<div class="mg-pn" data-step="13"><div class="mg-in"><h2 class="mg-h">Unknown 기준: 아는 과일의 5%만 거절하도록</h2><p class="mg-d">확신 점수가 기준보다 높으면 처음 보는 과일로 거절한다.<br>기준은 검증 데이터의 아는 과일 95%가 통과하는 값으로 정한다. 그림의 분포는 설명용이다.</p><svg aria-label="애니메이션" style="position:absolute; left:13px; top:23px; width:1380px; height:644px;" width="1380" height="644" viewBox="0 0 1380 644"><line x1="80" y1="470" x2="1300" y2="470" stroke="#CBD5E1" stroke-width="2"/><text x="80" y="498" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">-16</text><text x="385" y="498" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">-12</text><text x="690" y="498" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">-8</text><text x="995" y="498" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">-4</text><text x="1300" y="498" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">0</text><path d="M80.0 470 L80.0 468.8 L87.6 468.5 L95.2 468.2 L102.9 467.9 L110.5 467.5 L118.1 467.0 L125.7 466.5 L133.4 465.8 L141.0 465.1 L148.6 464.2 L156.2 463.3 L163.9 462.2 L171.5 460.9 L179.1 459.4 L186.8 457.8 L194.4 456.0 L202.0 453.9 L209.6 451.6 L217.3 449.0 L224.9 446.2 L232.5 443.0 L240.1 439.5 L247.7 435.6 L255.4 431.4 L263.0 426.8 L270.6 421.8 L278.2 416.4 L285.9 410.6 L293.5 404.3 L301.1 397.6 L308.8 390.4 L316.4 382.8 L324.0 374.8 L331.6 366.4 L339.2 357.6 L346.9 348.3 L354.5 338.8 L362.1 328.9 L369.8 318.8 L377.4 308.4 L385.0 297.8 L392.6 287.2 L400.2 276.4 L407.9 265.7 L415.5 255.0 L423.1 244.5 L430.8 234.1 L438.4 224.1 L446.0 214.4 L453.6 205.2 L461.2 196.5 L468.9 188.3 L476.5 180.9 L484.1 174.1 L491.8 168.1 L499.4 162.9 L507.0 158.6 L514.6 155.2 L522.2 152.8 L529.9 151.3 L537.5 150.8 L545.1 151.3 L552.8 152.8 L560.4 155.2 L568.0 158.6 L575.6 162.9 L583.2 168.1 L590.9 174.1 L598.5 180.9 L606.1 188.3 L613.8 196.5 L621.4 205.2 L629.0 214.4 L636.6 224.1 L644.2 234.1 L651.9 244.5 L659.5 255.0 L667.1 265.7 L674.8 276.4 L682.4 287.2 L690.0 297.8 L697.6 308.4 L705.2 318.8 L712.9 328.9 L720.5 338.8 L728.1 348.3 L735.8 357.6 L743.4 366.4 L751.0 374.8 L758.6 382.8 L766.2 390.4 L773.9 397.6 L781.5 404.3 L789.1 410.6 L796.8 416.4 L804.4 421.8 L812.0 426.8 L819.6 431.4 L827.2 435.6 L834.9 439.5 L842.5 443.0 L850.1 446.2 L857.8 449.0 L865.4 451.6 L873.0 453.9 L880.6 456.0 L888.2 457.8 L895.9 459.4 L903.5 460.9 L911.1 462.2 L918.8 463.3 L926.4 464.2 L934.0 465.1 L941.6 465.8 L949.2 466.5 L956.9 467.0 L964.5 467.5 L972.1 467.9 L979.8 468.2 L987.4 468.5 L995.0 468.8 L1002.6 469.0 L1010.2 469.2 L1017.9 469.3 L1025.5 469.4 L1033.1 469.5 L1040.8 469.6 L1048.4 469.7 L1056.0 469.7 L1063.6 469.8 L1071.2 469.8 L1078.9 469.9 L1086.5 469.9 L1094.1 469.9 L1101.8 469.9 L1109.4 469.9 L1117.0 470.0 L1124.6 470.0 L1132.2 470.0 L1139.9 470.0 L1147.5 470.0 L1155.1 470.0 L1162.8 470.0 L1170.4 470.0 L1178.0 470.0 L1185.6 470.0 L1193.2 470.0 L1200.9 470.0 L1208.5 470.0 L1216.1 470.0 L1223.8 470.0 L1231.4 470.0 L1239.0 470.0 L1246.6 470.0 L1254.2 470.0 L1261.9 470.0 L1269.5 470.0 L1277.1 470.0 L1284.8 470.0 L1292.4 470.0 L1300.0 470.0 L1300.0 470 Z" fill="rgba(22,163,74,0.18)" stroke="#16A34A" stroke-width="3"/><path d="M80.0 470 L80.0 470.0 L87.6 470.0 L95.2 470.0 L102.9 470.0 L110.5 470.0 L118.1 470.0 L125.7 470.0 L133.4 470.0 L141.0 470.0 L148.6 470.0 L156.2 470.0 L163.9 470.0 L171.5 470.0 L179.1 470.0 L186.8 470.0 L194.4 470.0 L202.0 470.0 L209.6 470.0 L217.3 470.0 L224.9 470.0 L232.5 470.0 L240.1 470.0 L247.7 470.0 L255.4 470.0 L263.0 470.0 L270.6 470.0 L278.2 470.0 L285.9 470.0 L293.5 470.0 L301.1 470.0 L308.8 470.0 L316.4 470.0 L324.0 470.0 L331.6 470.0 L339.2 470.0 L346.9 470.0 L354.5 470.0 L362.1 470.0 L369.8 470.0 L377.4 470.0 L385.0 470.0 L392.6 470.0 L400.2 470.0 L407.9 469.9 L415.5 469.9 L423.1 469.9 L430.8 469.9 L438.4 469.9 L446.0 469.8 L453.6 469.8 L461.2 469.7 L468.9 469.6 L476.5 469.6 L484.1 469.5 L491.8 469.3 L499.4 469.2 L507.0 469.0 L514.6 468.8 L522.2 468.5 L529.9 468.2 L537.5 467.8 L545.1 467.4 L552.8 466.9 L560.4 466.2 L568.0 465.5 L575.6 464.7 L583.2 463.7 L590.9 462.6 L598.5 461.3 L606.1 459.8 L613.8 458.1 L621.4 456.2 L629.0 454.0 L636.6 451.6 L644.2 448.8 L651.9 445.7 L659.5 442.2 L667.1 438.4 L674.8 434.1 L682.4 429.4 L690.0 424.3 L697.6 418.6 L705.2 412.5 L712.9 405.9 L720.5 398.8 L728.1 391.1 L735.8 383.0 L743.4 374.3 L751.0 365.1 L758.6 355.4 L766.2 345.3 L773.9 334.7 L781.5 323.7 L789.1 312.4 L796.8 300.8 L804.4 289.0 L812.0 277.1 L819.6 265.0 L827.2 253.0 L834.9 241.0 L842.5 229.3 L850.1 217.7 L857.8 206.6 L865.4 195.9 L873.0 185.8 L880.6 176.3 L888.2 167.5 L895.9 159.5 L903.5 152.5 L911.1 146.4 L918.8 141.3 L926.4 137.3 L934.0 134.4 L941.6 132.7 L949.2 132.1 L956.9 132.7 L964.5 134.4 L972.1 137.3 L979.8 141.3 L987.4 146.4 L995.0 152.5 L1002.6 159.5 L1010.2 167.5 L1017.9 176.3 L1025.5 185.8 L1033.1 195.9 L1040.8 206.6 L1048.4 217.7 L1056.0 229.3 L1063.6 241.0 L1071.2 253.0 L1078.9 265.0 L1086.5 277.1 L1094.1 289.0 L1101.8 300.8 L1109.4 312.4 L1117.0 323.7 L1124.6 334.7 L1132.2 345.3 L1139.9 355.4 L1147.5 365.1 L1155.1 374.3 L1162.8 383.0 L1170.4 391.1 L1178.0 398.8 L1185.6 405.9 L1193.2 412.5 L1200.9 418.6 L1208.5 424.3 L1216.1 429.4 L1223.8 434.1 L1231.4 438.4 L1239.0 442.2 L1246.6 445.7 L1254.2 448.8 L1261.9 451.6 L1269.5 454.0 L1277.1 456.2 L1284.8 458.1 L1292.4 459.8 L1300.0 461.3 L1300.0 470 Z" fill="rgba(249,115,22,0.18)" stroke="#F97316" stroke-width="3"/><text x="690" y="528" font-size="24" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">← 확신 높음 (아는 과일다움)   ·   확신 낮음 →</text><line x1="763" y1="84" x2="763" y2="470" stroke="#C2410C" stroke-width="4" stroke-dasharray="10 8"><animateTransform attributeName="transform" type="translate" dur="9s" begin="0s" repeatCount="indefinite" values="-607 0;0 0;0 0" keyTimes="0;0.444;1"/></line><rect x="60" y="20" width="470" height="56" rx="28" fill="#DCFCE7"/><text x="295" y="48" font-size="24" fill="#16A34A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">아는 과일을 잘못 거절: 5.0%</text><rect x="850" y="20" width="470" height="56" rx="28" fill="#FFEDD5"/><text x="1085" y="48" font-size="24" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">처음 보는 과일 탐지: 92.4%</text></svg><p class="mg-lab" style="left:370.5px; top:127.84257560041493px; width:360px; text-align:center; color:#16A34A;">아는 과일 (검증 데이터)</p><p class="mg-lab" style="left:782.25px; top:109.0686094592628px; width:360px; text-align:center; color:#C2410C;">처음 보는 과일</p><p class="mg-lab mg-thr" style="left:666.27625px; top:69px; width:220px; text-align:center; color:#C2410C;">기준 -7.04</p><p class="mg-capbox" style="left:73px; top:585px; width:1260px;">검증 데이터의 아는 과일 95%가 기준 아래에 오도록 고정 → 아는 과일의 약 5%를 거절</p><p class="mg-f" style="left:-3px;"><span class="fl">기준</span><br>검증 95번째 값</p><p class="mg-f" style="left:354px;"><span class="fl">판정 방식</span><br>Energy · MSP · 거리</p><p class="mg-f" style="left:711px;"><span class="fl">방식 선택</span><br>과일별 최대 오탐</p><p class="mg-f" style="left:1068px;"><span class="fl">224 실험</span><br>MSP 선택</p></div></div>
+<div class="mg-pn" data-step="14"><div class="mg-in"><h2 class="mg-h">학습 관리 탭: 사이트에서 다시 학습하고 바꾼다</h2><p class="mg-d">관리자 토큰으로 들어가 사진을 추가하고, 처음부터 또는 이어서 학습한 뒤,<br>끝난 모델을 적용한다. 기존 모델은 자동 백업되어 언제든 되돌릴 수 있다.</p><svg aria-label="애니메이션" style="position:absolute; left:13px; top:23px; width:1380px; height:644px;" width="1380" height="644" viewBox="0 0 1380 644"><path d="M342 130 L356 130" stroke="#94A3B8" stroke-width="4"/><path d="M682 130 L696 130" stroke="#94A3B8" stroke-width="4"/><path d="M1022 130 L1036 130" stroke="#94A3B8" stroke-width="4"/><rect x="20" y="262" width="1340" height="318" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><rect x="60" y="300" width="1260" height="40" rx="20" fill="#E2E8F0"/><rect x="60" y="300" width="1260" height="40" rx="20" fill="#F97316"><animate attributeName="width" dur="12s" begin="0s" repeatCount="indefinite" values="40;1260;1260" keyTimes="0;0.85;1"/></rect><path d="M80 390 L100 403.6 L120 416.1 L140 427.6 L160 438.2 L180 447.9 L200 456.9 L220 465.1 L240 472.7 L260 479.7 L280 486.1 L300 492.0 L320 497.5 L340 502.5 L360 507.1 L380 511.3 L400 515.2 L420 518.8 L440 522.1 L460 525.1 L480 527.9 L500 530.5 L520 532.8 L540 535.0 L560 537.0 L580 538.8 L600 540.5 L620 542.1 L640 543.5 L660 544.8 L680 546.0 L700 547.2 L720 548.2 L740 549.1 L760 550.0 L780 550.8 L800 551.5 L820 552.2 L840 552.8 L860 553.4 L880 553.9 L900 554.4 L920 554.9 L940 555.3 L960 555.7 L980 556.0 L1000 556.3 L1020 556.6 L1040 556.9 L1060 557.1 L1080 557.4 L1100 557.6 L1120 557.8 L1140 557.9 L1160 558.1 L1180 558.3 L1200 558.4 L1220 558.5 L1240 558.6 L1260 558.8 L1280 558.9" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-dasharray="1400" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" dur="12s" begin="0s" repeatCount="indefinite" values="1400;0;0" keyTimes="0;0.85;1"/></path><text x="690" y="612" font-size="24" fill="#16A34A" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">학습 중에도 검사는 계속된다 · 적용하면 기존 모델을 백업하고 새 모델로 바꾼다 · 언제든 복원</text><rect x="20" y="30" width="320" height="200" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"><animate attributeName="fill" dur="12s" begin="0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFEDD5;#FFEDD5;#FFFFFF;#FFFFFF" keyTimes="0.000;0.000;0.010;0.240;0.250;1.000"/></rect><text x="44" y="66" font-size="26" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="central">01 데이터 추가</text><text x="44" y="112" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">과일 · 신선도 선택</text><text x="44" y="150" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">사진 / ZIP</text><rect x="360" y="30" width="320" height="200" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"><animate attributeName="fill" dur="12s" begin="0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFEDD5;#FFEDD5;#FFFFFF;#FFFFFF" keyTimes="0.000;0.250;0.260;0.490;0.500;1.000"/></rect><text x="384" y="66" font-size="26" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="central">02 학습 실행</text><text x="384" y="112" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">처음부터 · 이어서</text><text x="384" y="150" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">에폭 1~30</text><rect x="700" y="30" width="320" height="200" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"><animate attributeName="fill" dur="12s" begin="0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFEDD5;#FFEDD5;#FFFFFF;#FFFFFF" keyTimes="0.000;0.500;0.510;0.740;0.750;1.000"/></rect><text x="724" y="66" font-size="26" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="central">03 진행 확인</text><text x="724" y="112" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">3초마다 갱신</text><text x="724" y="150" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">진행률 · loss</text><rect x="1040" y="30" width="320" height="200" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"><animate attributeName="fill" dur="12s" begin="0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFEDD5;#FFEDD5;#FFFFFF;#FFFFFF" keyTimes="0.000;0.750;0.760;0.990;1.000;1.000"/></rect><text x="1064" y="66" font-size="26" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="central">04 적용 · 복원</text><text x="1064" y="112" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">기존 모델 백업</text><text x="1064" y="150" font-size="24" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="central">새 모델 적용</text></svg><p class="mg-f" style="left:-3px;"><span class="fl">접근</span><br>관리자 토큰</p><p class="mg-f" style="left:354px;"><span class="fl">업로드</span><br>ZIP 500장 · 10MB</p><p class="mg-f" style="left:711px;"><span class="fl">에폭</span><br>1 ~ 30</p><p class="mg-f" style="left:1068px;"><span class="fl">적용</span><br>자동 백업 후 교체</p></div></div>
+<div class="mg-pn" data-step="15"><div class="mg-in"><h2 class="mg-h">실험 결과 (1/3): FRUIT-16K 테스트 사진</h2><p class="mg-d">[분류 테스트]는 Unknown 판정 없이 종류 · 신선도를 맞혔는지,<br>[Unknown 테스트]는 기준선으로 아는 과일은 통과시키고 처음 보는 과일은 거절했는지 본다.</p><svg aria-label="애니메이션" style="position:absolute; left:13px; top:23px; width:1380px; height:644px;" width="1380" height="644" viewBox="0 0 1380 644"><line x1="90" y1="460" x2="1350" y2="460" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="460" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">0</text><line x1="90" y1="372" x2="1350" y2="372" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="372" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">25</text><line x1="90" y1="285" x2="1350" y2="285" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="285" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">50</text><line x1="90" y1="198" x2="1350" y2="198" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="198" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">75</text><line x1="90" y1="110" x2="1350" y2="110" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="110" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">100</text><text x="95" y="44" font-size="22" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">전처리 크기 (= 모델 입력 크기, px)</text><rect x="520" y="34" width="20" height="20" rx="4" fill="#EA580C"/><text x="548" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">128 × 128</text><rect x="720" y="34" width="20" height="20" rx="4" fill="#93C5FD"/><text x="748" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">224 × 224</text><rect x="920" y="34" width="20" height="20" rx="4" fill="#3B82F6"/><text x="948" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">300 × 300</text><rect x="1120" y="34" width="20" height="20" rx="4" fill="#1E3A8A"/><text x="1148" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">350 × 350</text><text x="252" y="488" font-size="20" fill="#1D4ED8" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[분류 테스트]</text><text x="252" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">과일 종류 (아는 과일)</text><text x="252" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">테스트 1,800장 전부</text><rect x="120" y="111" width="60" height="349" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;349;349" keyTimes="0;0.000;0.120;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;111;111" keyTimes="0;0.000;0.120;1"/></rect><text x="150" y="97" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.8</text><rect x="188" y="111" width="60" height="349" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;349;349" keyTimes="0;0.012;0.132;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;111;111" keyTimes="0;0.012;0.132;1"/></rect><text x="218" y="97" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.8</text><rect x="256" y="111" width="60" height="349" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;349;349" keyTimes="0;0.024;0.144;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;111;111" keyTimes="0;0.024;0.144;1"/></rect><text x="286" y="97" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.7</text><rect x="324" y="111" width="60" height="349" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;349;349" keyTimes="0;0.036;0.156;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;111;111" keyTimes="0;0.036;0.156;1"/></rect><text x="354" y="97" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.8</text><text x="570" y="488" font-size="20" fill="#1D4ED8" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[분류 테스트]</text><text x="570" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">신선도 (아는 과일)</text><text x="570" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">테스트 1,800장 전부</text><rect x="438" y="110" width="60" height="350" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;350;350" keyTimes="0;0.040;0.160;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;110;110" keyTimes="0;0.040;0.160;1"/></rect><text x="468" y="96" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.9</text><rect x="506" y="110" width="60" height="350" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;350;350" keyTimes="0;0.052;0.172;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;110;110" keyTimes="0;0.052;0.172;1"/></rect><text x="536" y="96" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.9</text><rect x="574" y="110" width="60" height="350" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;350;350" keyTimes="0;0.064;0.184;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;110;110" keyTimes="0;0.064;0.184;1"/></rect><text x="604" y="96" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.9</text><rect x="642" y="111" width="60" height="349" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;349;349" keyTimes="0;0.076;0.196;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;111;111" keyTimes="0;0.076;0.196;1"/></rect><text x="672" y="97" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">99.7</text><text x="888" y="488" font-size="20" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[Unknown 테스트]</text><text x="888" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">아는 과일 → 통과</text><text x="888" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">테스트 1,800장 중 거절 안 함</text><rect x="756" y="126" width="60" height="334" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;334;334" keyTimes="0;0.080;0.200;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;126;126" keyTimes="0;0.080;0.200;1"/></rect><text x="786" y="112" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">95.3</text><rect x="824" y="128" width="60" height="332" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;332;332" keyTimes="0;0.092;0.212;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;128;128" keyTimes="0;0.092;0.212;1"/></rect><text x="854" y="114" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">94.9</text><rect x="892" y="131" width="60" height="329" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;329;329" keyTimes="0;0.104;0.224;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;131;131" keyTimes="0;0.104;0.224;1"/></rect><text x="922" y="117" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">94.0</text><rect x="960" y="130" width="60" height="330" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;330;330" keyTimes="0;0.116;0.236;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;130;130" keyTimes="0;0.116;0.236;1"/></rect><text x="990" y="116" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">94.3</text><text x="1206" y="488" font-size="20" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[Unknown 테스트]</text><text x="1206" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">처음 보는 과일 → 거절</text><text x="1206" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">Lulo · Tamarillo 4,000장</text><rect x="1074" y="131" width="60" height="329" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;329;329" keyTimes="0;0.120;0.240;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;131;131" keyTimes="0;0.120;0.240;1"/></rect><text x="1104" y="117" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">94.0</text><rect x="1142" y="199" width="60" height="261" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;261;261" keyTimes="0;0.132;0.252;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;199;199" keyTimes="0;0.132;0.252;1"/></rect><text x="1172" y="185" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">74.6</text><rect x="1210" y="143" width="60" height="317" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;317;317" keyTimes="0;0.144;0.264;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;143;143" keyTimes="0;0.144;0.264;1"/></rect><text x="1240" y="129" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">90.6</text><rect x="1278" y="223" width="60" height="237" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;237;237" keyTimes="0;0.156;0.276;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;223;223" keyTimes="0;0.156;0.276;1"/></rect><text x="1308" y="209" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">67.6</text></svg><p class="mg-f" style="left:-3px;"><span class="fl">평가 사진</span><br>1,800 + 4,000장</p><p class="mg-f" style="left:354px;"><span class="fl">과일 · 신선도</span><br>모든 크기 99.7% 이상</p><p class="mg-f" style="left:711px;"><span class="fl">처음 보는 과일</span><br>128이 94.0%로 최고</p><p class="mg-f" style="left:1068px;"><span class="fl">기본 설정</span><br>128 · 128</p></div></div>
+<div class="mg-pn" data-step="16"><div class="mg-in"><h2 class="mg-h">실험 결과 (2/3): 다른 출처의 새 사진 (FruitVision)</h2><p class="mg-d">분류 성공 = Unknown을 통과하고 종류 · 신선도까지 맞힘, Unknown 성공 = 처음 보는 과일을 Unknown으로 판정.<br>Unknown으로 잘못 거절된 학습한 과일은 분류 실패로 센다.</p><svg aria-label="애니메이션" style="position:absolute; left:13px; top:23px; width:1380px; height:644px;" width="1380" height="644" viewBox="0 0 1380 644"><line x1="90" y1="460" x2="1350" y2="460" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="460" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">0</text><line x1="90" y1="372" x2="1350" y2="372" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="372" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">25</text><line x1="90" y1="285" x2="1350" y2="285" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="285" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">50</text><line x1="90" y1="198" x2="1350" y2="198" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="198" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">75</text><line x1="90" y1="110" x2="1350" y2="110" stroke="#E2E8F0" stroke-width="1.5"/><text x="76" y="110" font-size="22" fill="#94A3B8" font-family="Arial, sans-serif" font-weight="600" text-anchor="end" dominant-baseline="central">100</text><text x="95" y="44" font-size="22" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">전처리 크기 (= 모델 입력 크기, px)</text><rect x="520" y="34" width="20" height="20" rx="4" fill="#EA580C"/><text x="548" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">128 × 128</text><rect x="720" y="34" width="20" height="20" rx="4" fill="#93C5FD"/><text x="748" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">224 × 224</text><rect x="920" y="34" width="20" height="20" rx="4" fill="#3B82F6"/><text x="948" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">300 × 300</text><rect x="1120" y="34" width="20" height="20" rx="4" fill="#1E3A8A"/><text x="1148" y="44" font-size="22" fill="#334155" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="central">350 × 350</text><text x="297" y="488" font-size="20" fill="#1D4ED8" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[분류 테스트]</text><text x="297" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">학습한 과일 새 사진 4,183장</text><text x="297" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">분류 성공 ÷ 학습한 과일 새 사진</text><rect x="120" y="406" width="78" height="54" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;54;54" keyTimes="0;0.000;0.120;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;406;406" keyTimes="0;0.000;0.120;1"/></rect><text x="159" y="392" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">15.5</text><rect x="212" y="425" width="78" height="35" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;35;35" keyTimes="0;0.012;0.132;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;425;425" keyTimes="0;0.012;0.132;1"/></rect><text x="251" y="411" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">10.1</text><rect x="304" y="417" width="78" height="43" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;43;43" keyTimes="0;0.024;0.144;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;417;417" keyTimes="0;0.024;0.144;1"/></rect><text x="343" y="403" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">12.4</text><rect x="396" y="410" width="78" height="50" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;50;50" keyTimes="0;0.036;0.156;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;410;410" keyTimes="0;0.036;0.156;1"/></rect><text x="435" y="396" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">14.3</text><text x="721" y="488" font-size="20" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[Unknown 테스트]</text><text x="721" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">처음 보는 과일 새 사진 2,795장</text><text x="721" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">Unknown 성공 ÷ 처음 보는 과일 새 사진</text><rect x="544" y="213" width="78" height="247" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;247;247" keyTimes="0;0.040;0.160;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;213;213" keyTimes="0;0.040;0.160;1"/></rect><text x="583" y="199" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">70.6</text><rect x="636" y="210" width="78" height="250" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;250;250" keyTimes="0;0.052;0.172;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;210;210" keyTimes="0;0.052;0.172;1"/></rect><text x="675" y="196" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">71.4</text><rect x="728" y="232" width="78" height="228" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;228;228" keyTimes="0;0.064;0.184;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;232;232" keyTimes="0;0.064;0.184;1"/></rect><text x="767" y="218" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">65.0</text><rect x="820" y="233" width="78" height="227" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;227;227" keyTimes="0;0.076;0.196;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;233;233" keyTimes="0;0.076;0.196;1"/></rect><text x="859" y="219" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">64.8</text><text x="1145" y="488" font-size="20" fill="#047857" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">[종합]</text><text x="1145" y="516" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="central">새 사진 전체 6,978장</text><text x="1145" y="544" font-size="19" fill="#64748B" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">(분류 성공 + Unknown 성공) ÷ 전체</text><rect x="968" y="329" width="78" height="131" rx="5" fill="#EA580C"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;131;131" keyTimes="0;0.080;0.200;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;329;329" keyTimes="0;0.080;0.200;1"/></rect><text x="1007" y="315" font-size="19" fill="#C2410C" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">37.5</text><rect x="1060" y="339" width="78" height="121" rx="5" fill="#93C5FD"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;121;121" keyTimes="0;0.092;0.212;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;339;339" keyTimes="0;0.092;0.212;1"/></rect><text x="1099" y="325" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">34.7</text><rect x="1152" y="343" width="78" height="117" rx="5" fill="#3B82F6"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;117;117" keyTimes="0;0.104;0.224;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;343;343" keyTimes="0;0.104;0.224;1"/></rect><text x="1191" y="329" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">33.5</text><rect x="1244" y="339" width="78" height="121" rx="5" fill="#1E3A8A"><animate attributeName="height" dur="10s" begin="0s" repeatCount="indefinite" values="0;0;121;121" keyTimes="0;0.116;0.236;1"/><animate attributeName="y" dur="10s" begin="0s" repeatCount="indefinite" values="460;460;339;339" keyTimes="0;0.116;0.236;1"/></rect><text x="1283" y="325" font-size="19" fill="#0F172A" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">34.6</text></svg><p class="mg-f" style="left:-3px;"><span class="fl">학습한 과일 새 사진</span><br>4,183장 · 10~16%</p><p class="mg-f" style="left:354px;"><span class="fl">처음 보는 과일 새 사진</span><br>2,795장 · 65~71%</p><p class="mg-f" style="left:711px;"><span class="fl">새 사진 전체</span><br>33 ~ 38%</p><p class="mg-f" style="left:1068px;"><span class="fl">자세한 내역</span><br>다음 단계 (3/3)</p></div></div>
+<div class="mg-pn" data-step="17" style="height:852px;"><div class="mg-in" style="height:846px;"><h2 class="mg-h">실험 결과 (3/3): 새 사진 판정 내역 (128 × 128)</h2><p class="mg-d">128 실험의 사진별 판정 기록으로 FruitVision 6,978장이 어디로 갔는지 정리했다.<br>학습한 과일 4,183장 중 3,047장이 Unknown 기준에 걸렸고, 통과해도 464장은 다른 과일로 착각했다.</p><svg aria-label="새 사진 판정 내역" style="position:absolute; left:13px; top:23px; width:1380px; height:800px;" width="1380" height="800" viewBox="0 0 1380 800"><rect x="0" y="70" width="330" height="150" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="2"/><text x="18" y="86" font-size="24" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">학습한 과일 새 사진</text><text x="18" y="120" font-size="30" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="900" dominant-baseline="hanging">4,183장</text><text x="18" y="154" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">바나나 · 망고 · 오렌지</text><path d="M330 145 C365.0 145 365.0 55 390 55" fill="none" stroke="#B91C1C" stroke-width="3"/><path d="M400 55 L386 48 L386 62 Z" fill="#B91C1C"/><path d="M330 145 C365.0 145 365.0 245 390 245" fill="none" stroke="#047857" stroke-width="3"/><path d="M400 245 L386 238 L386 252 Z" fill="#047857"/><rect x="400" y="0" width="420" height="112" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/><text x="418" y="16" font-size="24" fill="#B91C1C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">Unknown으로 거절  3,047장 (72.8%)</text><text x="418" y="50" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">확신 점수가 기준 0.9996보다 낮음</text><text x="418" y="84" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">(새 사진 점수 중앙값 0.983 ~ 0.997)</text><rect x="400" y="190" width="420" height="112" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><text x="418" y="206" font-size="24" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">통과  1,136장 (27.2%)</text><text x="418" y="240" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">Unknown 기준을 넘어</text><text x="418" y="274" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">종류 · 신선도 판정으로</text><path d="M820 246 C850.0 246 850.0 40 870 40" fill="none" stroke="#047857" stroke-width="3"/><path d="M880 40 L866 33 L866 47 Z" fill="#047857"/><path d="M820 246 C850.0 246 850.0 140 870 140" fill="none" stroke="#94A3B8" stroke-width="3"/><path d="M880 140 L866 133 L866 147 Z" fill="#94A3B8"/><path d="M820 246 C850.0 246 850.0 250 870 250" fill="none" stroke="#B91C1C" stroke-width="3"/><path d="M880 250 L866 243 L866 257 Z" fill="#B91C1C"/><rect x="880" y="0" width="500" height="78" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="2"/><text x="898" y="16" font-size="24" fill="#047857" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">✓ 종류 · 신선도 맞음  648장</text><text x="898" y="50" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">학습한 과일 전체의 15.5%</text><rect x="880" y="100" width="500" height="78" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><text x="898" y="116" font-size="22" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="700" dominant-baseline="hanging">종류는 맞고 신선도 틀림  24장</text><text x="898" y="150" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">맞음에 넣지 않음</text><rect x="880" y="200" width="500" height="112" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/><text x="898" y="216" font-size="24" fill="#B91C1C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">✗ 다른 과일로 착각  464장</text><text x="898" y="250" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">망고 → 레몬 212 · 오렌지 → 딸기 105</text><text x="898" y="284" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">망고 → 오렌지 57 · 망고 → 딸기 41 · 기타 49</text><rect x="0" y="350" width="330" height="150" rx="12" fill="#FFF7ED" stroke="#F97316" stroke-width="2"/><text x="18" y="366" font-size="24" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">처음 보는 과일 새 사진</text><text x="18" y="400" font-size="30" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="900" dominant-baseline="hanging">2,795장</text><text x="18" y="434" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">사과 1,395 · 포도 1,400</text><path d="M330 425 C365.0 425 365.0 385 390 385" fill="none" stroke="#047857" stroke-width="3"/><path d="M400 385 L386 378 L386 392 Z" fill="#047857"/><path d="M330 425 C365.0 425 365.0 465 390 465" fill="none" stroke="#B91C1C" stroke-width="3"/><path d="M400 465 L386 458 L386 472 Z" fill="#B91C1C"/><rect x="400" y="340" width="980" height="78" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="2"/><text x="418" y="356" font-size="24" fill="#047857" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">✓ Unknown으로 판정  1,972장 (70.6%)</text><text x="418" y="390" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">처음 보는 과일은 Unknown이 정답</text><rect x="400" y="430" width="980" height="78" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/><text x="418" y="446" font-size="24" fill="#B91C1C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">✗ 아는 과일로 착각  823장 (29.4%)</text><text x="418" y="480" font-size="20" fill="#475569" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">망고 420 · 레몬 266 · 토마토 105 · 기타 32 로 판정</text><rect x="0" y="540" width="1380" height="70" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="3"/><text x="18" y="556" font-size="26" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="900" dominant-baseline="hanging">새 사진 전체 맞음 = 648 + 1,972 = 2,620장  ÷  6,978장  =  37.5%</text><rect x="0" y="630" width="1380" height="156" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2"/><text x="18" y="646" font-size="22" fill="#C2410C" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="800" dominant-baseline="hanging">추후 검토 방안</text><text x="18" y="680" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">① FruitVision을 학습 · 검증 · 평가로 나눠 실제 환경 사진을 학습에 섞기 (평가 사진은 학습에 쓰지 않음)</text><text x="18" y="714" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">② Unknown 기준을 고정 5% 대신, 실제 환경이 섞인 검증 데이터에서 목표(아는 과일 거절 ≤ 목표치)에 맞춰 정하기</text><text x="18" y="748" font-size="21" fill="#0F172A" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-weight="600" dominant-baseline="hanging">③ 밝기 · 색 · 흐림 보강, 중복 사진 제거, 확신 보정 · 모르는 것 예시 학습(Outlier Exposure) 검토</text></svg></div></div>
+
+<div class="ctl"><button type="button" id="prev" class="cb">◀ 이전</button><button type="button" id="play" class="cb cb-play" aria-pressed="false">▶ 자동</button><button type="button" id="next" class="cb">다음 ▶</button></div><p class="cnt" id="cnt"></p>
+<div class="pg-nav"><p class="nav-sec">전체 구조</p><button type="button" class="nav-it mg-it" data-go="1">01  시스템 연결</button><p class="nav-sec">공장 라인</p><button type="button" class="nav-it mg-it" data-go="2">02  라인 한눈에</button><button type="button" class="nav-it mg-it" data-go="3">03  START · 대기열</button><button type="button" class="nav-it mg-it" data-go="4">04  SCAN 판정</button><button type="button" class="nav-it mg-it" data-go="5">05  분기 · 컨베이어</button><button type="button" class="nav-it mg-it" data-go="6">06  로봇팔 실제 화면</button><button type="button" class="nav-it mg-it" data-go="7">07  로봇팔 한 주기</button><button type="button" class="nav-it mg-it" data-go="8">08  바구니 · 집계</button><button type="button" class="nav-it mg-it" data-go="9">09  정지 · 오류 · ZIP</button><p class="nav-sec">판정 엔진</p><button type="button" class="nav-it mg-it" data-go="10">10  화면 ↔ CNN 연결</button><a class="nav-it mg-ext" href="fruit_cnn.html#base">11  CNN 기본 원리 ↗</a><a class="nav-it mg-ext" href="fruit_cnn.html#deep5">12  우리 모델 deep5 ↗</a><p class="nav-sec">학습</p><button type="button" class="nav-it mg-it" data-go="11">13  데이터셋</button><button type="button" class="nav-it mg-it" data-go="12">14  학습 과정</button><button type="button" class="nav-it mg-it" data-go="13">15  Unknown 기준</button><button type="button" class="nav-it mg-it" data-go="14">16  학습 관리 탭</button><p class="nav-sec">결과</p><button type="button" class="nav-it mg-it" data-go="15">17  실험 결과 (1/3)</button><button type="button" class="nav-it mg-it" data-go="16">18  실험 결과 (2/3)</button><button type="button" class="nav-it mg-it" data-go="17">19  실험 결과 (3/3)</button></div>
+</div></div>
+<p class="keys">← → 키로 이동 · 스페이스로 자동 재생 · 왼쪽 목록을 누르면 그 단계로 갑니다</p>
+<script>
+(function () {
+  const DUR = 12000;
+  const stage = document.getElementById('stage'), wrap = document.getElementById('wrap');
+  const panels = [...stage.querySelectorAll('.mg-pn')], embs = [...stage.querySelectorAll('.emb')];
+  const N = panels.length - 1;
+  const items = [...stage.querySelectorAll('button.nav-it')];
+  const prev = document.getElementById('prev'), next = document.getElementById('next'), play = document.getElementById('play'), cnt = document.getElementById('cnt');
+  let cur = -1, timer = null;
+  function fit() {
+    const w = Math.max(200, document.documentElement.clientWidth - 32), s = Math.min(w / 1920, (window.innerHeight - 70) / 1080, 1) || 0.2;
+    const sc = Math.max(s, Math.min(w / 1920, 1) * 0.6);
+    stage.style.transform = 'scale(' + sc + ')'; wrap.style.width = 1920 * sc + 'px'; wrap.style.height = 1080 * sc + 'px';
+  }
+  function go(k, fromHash) {
+    k = Math.max(0, Math.min(N, k)); if (k === cur) return; cur = k;
+    panels.forEach(p => p.classList.toggle('cur', +p.dataset.step === k));
+    panels.forEach(p => { if (+p.dataset.step === k) p.querySelectorAll('svg').forEach(s => s.replaceWith(s.cloneNode(true))); });
+    embs.forEach(f => { const on = +f.dataset.step === k; f.classList.toggle('cur', on);
+      if (on) f.srcdoc = f.dataset.src; else if (f.srcdoc) f.removeAttribute('srcdoc'); });
+    items.forEach(b => { const g = +b.dataset.go; b.classList.toggle('on', g === k); b.classList.toggle('done', g < k); b.setAttribute('aria-current', g === k ? 'step' : 'false'); });
+    prev.disabled = k === 0; next.disabled = k === N; cnt.textContent = k + ' / ' + N;
+    if (!fromHash) { try { history.replaceState(null, '', '#step-' + k); } catch (e) {} }
+  }
+  function setPlay(on) {
+    clearInterval(timer); timer = null; play.setAttribute('aria-pressed', on ? 'true' : 'false'); play.textContent = on ? '❚❚ 멈춤' : '▶ 자동';
+    if (on) timer = setInterval(() => { if (cur >= N) setPlay(false); else go(cur + 1); }, DUR);
+  }
+  prev.addEventListener('click', () => { setPlay(false); go(cur - 1); });
+  next.addEventListener('click', () => { setPlay(false); go(cur + 1); });
+  play.addEventListener('click', () => { const on = !timer; if (on && cur >= N) go(0); setPlay(on); });
+  items.forEach(b => b.addEventListener('click', () => { setPlay(false); go(+b.dataset.go); }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { setPlay(false); go(cur + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { setPlay(false); go(cur - 1); e.preventDefault(); }
+    else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { play.click(); e.preventDefault(); }
+  });
+  function fromHash() { const m = /^#step-(\d+)$/.exec(location.hash); go(m ? +m[1] : (cur < 0 ? 0 : cur), true); }
+  window.addEventListener('hashchange', fromHash); window.addEventListener('resize', fit);
+  fit(); fromHash();
+})();
+</script>

@@ -1,0 +1,2788 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruit Factory CNN</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Google Fonts: Noto Sans KR, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Strict 2-column side-by-side wrapper so the right panel NEVER drops below */
+    .app-shell {
+      min-width: 820px;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px 18px;
+    }
+    .cnn-main-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(520px, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .step-card {
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .step-card:hover {
+      transform: translateY(-1px);
+    }
+  .app-scroll{overflow-x:auto;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.mode-btn{transition:background-color .15s ease}
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<div class="app-scroll min-h-screen">
+
+  <!-- Main Application Shell (Always side-by-side 2-column layout) -->
+  <div class="app-shell">
+
+    <!-- Top Header & Playback Controls -->
+    <header class="flex items-center justify-between gap-3 mb-3.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 text-white shadow-sm text-base shrink-0" aria-hidden="true">🍎</span>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
+            Fruit Factory CNN <span class="text-slate-300 font-normal mx-1">|</span> <span id="title-text" class="text-slate-700">처리 과정 애니메이션</span>
+          </h1>
+        </div>
+        <div class="flex items-center gap-1.5 mt-1.5" role="tablist" aria-label="보기 선택"><a id="mode-base" href="#base" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border">CNN 기본 원리</a><a id="mode-ours" href="#deep5" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border">우리 모델 deep5</a></div>
+        <p id="sub-text" class="text-xs text-slate-500 mt-1 pl-0.5 truncate">
+          왼쪽: 전체 순서도 · 오른쪽: 현재 단계의 입체 동작 설명
+        </p>
+      </div>
+
+      <!-- Control Bar -->
+      <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm shrink-0">
+        <button id="btn-prev" type="button" title="이전 단계 (←)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 active:scale-95 border border-slate-200 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>이전</span>
+        </button>
+
+        <button id="btn-play" type="button" title="자동 재생 / 일시정지 (Space)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-95 shadow-sm transition min-w-[96px] justify-center">
+          <span id="play-icon" class="inline-flex items-center"></span>
+          <span id="play-label">일시정지</span>
+        </button>
+
+        <button id="btn-next" type="button" title="다음 단계 (→)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 active:scale-95 border border-slate-200 transition">
+          <span>다음</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <div class="h-5 w-px bg-slate-200 mx-0.5"></div>
+
+        <!-- Speed Selector -->
+        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 gap-0.5" role="group" aria-label="애니메이션 속도">
+          <button data-speed="0.5" type="button" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">0.5x</button>
+          <button data-speed="1" type="button" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-sm transition">1x</button>
+          <button data-speed="1.5" type="button" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">1.5x</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Side-by-Side Grid -->
+    <main class="cnn-main-grid">
+
+      <!-- LEFT PANEL: 10-Step Vertical Flowchart -->
+      <aside class="bg-[#EDF4FC] border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 class="text-sm font-extrabold text-slate-800">전체 처리 순서</h2>
+          <span class="text-[10.5px] font-semibold text-blue-700 bg-blue-100/90 px-2 py-0.5 rounded-full">클릭하여 이동</span>
+        </div>
+        <nav id="flowchart-list" class="flex flex-col flex-1 justify-between" aria-label="10단계 처리 순서">
+          <!-- Populated dynamically by JavaScript -->
+        </nav>
+      </aside>
+
+      <!-- RIGHT PANEL: Step-by-Step Explanation & High-DPI Canvas Stage -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5">
+          <h2 class="text-sm font-extrabold text-slate-800 shrink-0">단계별 동작 설명</h2>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500 flex-wrap justify-end">
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i>입력/특징맵</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>커널/합성곱/정답</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></i>풀링/합산/강조</span>
+          </div>
+        </div>
+
+        <!-- Orange-Bordered Stage Card -->
+        <div class="flex-1 border-2 border-orange-500 rounded-2xl p-4 flex flex-col justify-between bg-white relative">
+
+          <!-- Step Title & Concise Technical Explanation -->
+          <div class="mb-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span id="stage-badge" class="inline-flex items-center justify-center px-3 py-0.5 rounded-full bg-orange-500 text-white font-mono-code font-bold text-xs shadow-sm">
+                02
+              </span>
+              <h3 id="stage-title" class="text-base sm:text-lg font-extrabold text-slate-900">
+                커널(Kernel)과 필터(Filter)의 이동
+              </h3>
+            </div>
+            <p id="stage-desc" class="text-xs sm:text-[13.5px] text-slate-600 mt-1.5 leading-relaxed">
+              R·G·B 3개 채널을 동시에 덮는 3D 필터(2D 커널 3개 묶음)가 채널별 내적 결과를 하나로 합산(Σ + b)하여 단일 2D 특징 맵 1장을 만듭니다.
+            </p>
+          </div>
+
+          <!-- High-DPI Canvas Container -->
+          <div id="canvas-wrapper" class="w-full relative bg-[#F8FAFC] border border-slate-200 rounded-xl overflow-hidden shadow-inner" style="aspect-ratio: 840 / 440;">
+            <canvas id="cnn-canvas" class="block w-full h-full"></canvas>
+          </div>
+
+          <!-- Bottom Tensor Shape Tracker -->
+          <div class="mt-3 bg-[#EFF6FF] border border-blue-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md shrink-0">Tensor</span>
+              <span id="tensor-text" class="font-mono-code text-xs font-semibold text-blue-800 truncate">
+                128 × 128 × 3  →  (3×3×3 필터 1개)  →  126 × 126 × 1
+              </span>
+            </div>
+            <span id="autoplay-status" class="text-[11px] font-semibold text-blue-600/90 shrink-0">자동 재생 (1x)</span>
+          </div>
+
+          <!-- Step Progress Bar & Counter -->
+          <div class="mt-2.5 flex items-center gap-3">
+            <div class="flex-1 h-2 bg-slate-200/80 rounded-full overflow-hidden relative">
+              <div id="step-progress-bar" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width: 20%;"></div>
+              <div id="auto-timer-bar" class="absolute top-0 bottom-0 left-0 bg-orange-400/35 pointer-events-none" style="width: 0%;"></div>
+            </div>
+            <span id="step-counter" class="font-mono-code text-xs font-bold text-slate-500 min-w-[38px] text-right">
+              2/10
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  </div>
+<script>
+    (function () {
+      'use strict';
+
+      /**
+       * ======================================================================
+       * Fruit Factory CNN | 처리 과정 애니메이션
+       * Self-contained, bug-free High-DPI HTML5 Canvas 10-Step Visualizer
+       * Logical Canvas Coordinate System: 840 x 440
+       * ======================================================================
+       */
+
+      // Complete, strictly defined color token palette (zero undefined keys)
+      const COLORS = {
+        blue: '#3B82F6',
+        blueDark: '#1D4ED8',
+        blueLight: '#DBEAFE',
+        blueBg: '#EFF6FF',
+        green: '#10B981',
+        greenDark: '#047857',
+        greenLight: '#D1FAE5',
+        orange: '#F97316',
+        orangeDark: '#C2410C',
+        orangeLight: '#FFEDD5',
+        red: '#EF4444',
+        redDark: '#B91C1C',
+        redLight: '#FEE2E2',
+        purple: '#8B5CF6',
+        slate900: '#0F172A',
+        slate800: '#1E293B',
+        slate700: '#334155',
+        slate600: '#475569',
+        slate500: '#64748B',
+        slate400: '#94A3B8',
+        slate300: '#CBD5E1',
+        slate200: '#E2E8F0',
+        slate100: '#F1F5F9',
+        white: '#FFFFFF'
+      };
+
+      // 10-Step Curriculum Metadata
+      const STEPS_BASE = [
+        {
+          id: 1,
+          code: '01',
+          title: '입력 이미지와 RGB 채널',
+          desc: '과일 사진을 128×128 크기로 맞춘 뒤, 돋보기로 확대한 픽셀의 밝기(0~255)를 R·G·B 세 채널의 숫자 행렬로 분해합니다.',
+          tensor: 'Input: 128 × 128 × 3  |  Pixel Matrix (R, G, B 채널 · 0~255)'
+        },
+        {
+          id: 2,
+          code: '02',
+          title: '커널(Kernel)과 필터(Filter)의 이동',
+          desc: 'R·G·B 3개 채널을 동시에 덮는 3D 필터(2D 커널 3개 묶음)가 채널별 내적 결과를 하나로 합산(Σ + b)하여 단일 2D 특징 맵 1장을 만듭니다.',
+          tensor: '128 × 128 × 3  →  (3×3×3 필터 1개)  →  126 × 126 × 1  (필터 32개 시 ×32)'
+        },
+        {
+          id: 3,
+          code: '03',
+          title: '합성곱(Convolution) 연산',
+          desc: '필터가 덮은 3×3 수용 영역과 커널 가중치를 원소별 곱셈(Element-wise)한 뒤 모두 더해 단일 출력 픽셀 값을 계산합니다.',
+          tensor: 'y = Σ (xᵢ × wᵢ) + b  |  3×3 입력 × 3×3 커널 → 1×1 스칼라'
+        },
+        {
+          id: 4,
+          code: '04',
+          title: '패딩(Padding)과 출력 크기 변화',
+          desc: '입력 테두리에 0을 한 줄 둘러(Zero-Padding, P=1) 가장자리 정보 손실을 막고 입력과 동일한 출력 크기(5×5 → 5×5)를 유지합니다.',
+          tensor: '5×5 (Zero-Padding P=1 → 7×7)  →  3×3 Conv  →  5×5 유지 (P=0 시 3×3)'
+        },
+        {
+          id: 5,
+          code: '05',
+          title: '스트라이드(Stride)와 필터 이동 간격',
+          desc: '필터의 이동 간격(Stride)을 1에서 2로 늘리면 연산량이 줄어들고 출력 특징 맵의 공간 해상도가 절반 수준으로 축소됩니다.',
+          tensor: 'Out = ⌊(W - K + 2P) / S⌋ + 1  |  S=1 → 4×4  vs  S=2 → 2×2'
+        },
+        {
+          id: 6,
+          code: '06',
+          title: 'ReLU 활성화 함수',
+          desc: '합성곱 결과의 음수 값을 모두 0으로 제거하고 양수만 그대로 통과시켜 신경망에 비선형성(Non-linearity)을 부여합니다.',
+          tensor: 'ReLU: f(x) = max(0, x)  |  음수 → 0 소거, 양수 보존'
+        },
+        {
+          id: 7,
+          code: '07',
+          title: 'Max Pooling과 Average Pooling',
+          desc: '2×2 영역을 1칸으로 축소해 공간 차원을 줄입니다. Max는 핵심 특징(최댓값)을, Average는 영역 전체의 평균을 보존합니다.',
+          tensor: '4 × 4 × C  →  Pool(2×2, Stride=2)  →  2 × 2 × C (공간 크기 1/4)'
+        },
+        {
+          id: 8,
+          code: '08',
+          title: 'Batch Normalization',
+          desc: '미니배치마다 치우친 활성화 분포를 평균 0, 분산 1로 정규화한 뒤 학습 가능한 γ·β로 스케일을 조정해 학습을 안정화합니다.',
+          tensor: 'x̂ = (x - μ) / √(σ² + ε),  y = γx̂ + β  |  μ → 0, σ → 1 안정화'
+        },
+        {
+          id: 9,
+          code: '09',
+          title: 'Residual Block과 Skip Connection',
+          desc: '입력 x를 합성곱 블록을 우회해 출력 F(x)에 직접 더하는 Skip Connection으로 깊은 층에서도 기울기 소실을 방지합니다.',
+          tensor: 'Output = ReLU( F(x) + x )  |  Identity Shortcut으로 초심층 망 학습'
+        },
+        {
+          id: 10,
+          code: '10',
+          title: 'CNN 특징 추출부터 과일 분류까지',
+          desc: '계층적 특징(선→꼭지→형태)을 1차원 벡터로 펼친(Flatten) 뒤 완전연결층과 Softmax를 거쳐 최종 과일 확률을 예측합니다.',
+          tensor: 'Feature Maps → Flatten(1D Vector) → FC Layer → Softmax [사과 0.85]'
+        }
+      ];
+
+const STEPS_OURS = [
+ {
+  "id": 1,
+  "code": "01",
+  "title": "전처리: 배경 제거와 크기 통일",
+  "desc": "사진의 배경을 지우고(rembg), 과일의 긴 변이 그림을 꽉 채우도록 같은 배율로 키워 모든 사진을 같은 정사각형으로 만듭니다.",
+  "tensor": "원본 W×H (224×224, 960×1280 …) → 배경 제거 → FIT_SIZE × FIT_SIZE 정사각형"
+ },
+ {
+  "id": 2,
+  "code": "02",
+  "title": "입력 이미지와 RGB 채널",
+  "desc": "전처리된 사진을 모델 입력 크기(TRAIN_IMG_SIZE)로 맞춘 뒤, 각 픽셀을 R·G·B 세 채널의 숫자(0~255)로 바꿉니다.",
+  "tensor": "Input: 128 × 128 × 3  (TRAIN_IMG_SIZE=128 기준 · 224 실험 시 224 × 224 × 3)"
+ },
+ {
+  "id": 3,
+  "code": "03",
+  "title": "합성곱 필터 (3×3×3)",
+  "desc": "R·G·B를 함께 덮는 3×3 필터가 한 칸씩 움직이며 곱해서 더한 값을 특징 맵에 채웁니다. 첫 층은 이런 필터 32개를 씁니다.",
+  "tensor": "128 × 128 × 3  →  (3×3×3 필터 32개, padding 1)  →  128 × 128 × 32"
+ },
+ {
+  "id": 4,
+  "code": "04",
+  "title": "합성곱 연산",
+  "desc": "필터가 덮은 3×3 수용 영역과 커널 가중치를 원소별 곱셈(Element-wise)한 뒤 모두 더해 단일 출력 픽셀 값을 계산합니다.",
+  "tensor": "y = Σ (xᵢ × wᵢ) + b  |  3×3 입력 × 3×3 커널 → 1×1 스칼라"
+ },
+ {
+  "id": 5,
+  "code": "05",
+  "title": "패딩 1로 크기 유지",
+  "desc": "테두리에 0을 한 줄 둘러(padding=1) 3×3 합성곱 뒤에도 크기가 줄지 않게 합니다. deep5의 모든 합성곱이 이 방식입니다.",
+  "tensor": "5×5 (Zero-Padding P=1 → 7×7)  →  3×3 Conv  →  5×5 유지 (P=0 시 3×3)"
+ },
+ {
+  "id": 6,
+  "code": "06",
+  "title": "Batch Normalization",
+  "desc": "합성곱 결과를 미니배치마다 평균 0, 분산 1로 맞춘 뒤 γ·β로 조정해 학습을 안정시킵니다. deep5는 모든 합성곱 바로 뒤에 붙입니다.",
+  "tensor": "x̂ = (x - μ) / √(σ² + ε),  y = γx̂ + β  |  μ → 0, σ → 1 안정화"
+ },
+ {
+  "id": 7,
+  "code": "07",
+  "title": "ReLU 활성화",
+  "desc": "합성곱 결과의 음수 값을 모두 0으로 제거하고 양수만 그대로 통과시켜 신경망에 비선형성(Non-linearity)을 부여합니다.",
+  "tensor": "ReLU: f(x) = max(0, x)  |  음수 → 0 소거, 양수 보존"
+ },
+ {
+  "id": 8,
+  "code": "08",
+  "title": "Max Pooling 2×2",
+  "desc": "2×2 칸에서 가장 큰 값만 남겨 크기를 절반으로 줄입니다. deep5는 단계 끝마다 Max Pool을, 마지막에는 전체 평균(Avg Pool)을 씁니다.",
+  "tensor": "4 × 4 × C  →  Pool(2×2, Stride=2)  →  2 × 2 × C (공간 크기 1/4)"
+ },
+ {
+  "id": 9,
+  "code": "09",
+  "title": "deep5: 5단계 쌓기",
+  "desc": "합성곱·BatchNorm·ReLU 두 번과 Max Pool을 한 단계로, 5단계를 쌓아 크기는 줄이고 채널은 32→512로 늘린 뒤 평균을 내 특징 128개로 요약합니다.",
+  "tensor": "128×128×3 → 64×64×32 → … → 4×4×512 → Avg Pool 512 → FC 128  (파라미터 약 478만)"
+ },
+ {
+  "id": 10,
+  "code": "10",
+  "title": "두 갈래 판정과 Unknown 거절",
+  "desc": "특징 128개로 과일 6종과 신선도 2단계를 함께 판정하고, Energy 점수가 기준보다 높으면 처음 보는 과일(Unknown)로 거절합니다.",
+  "tensor": "128 → 과일 Softmax 6 + 신선도 Softmax 2  ·  Energy = −logsumexp(로짓) > 기준 → Unknown"
+ }
+];
+      let STEPS = STEPS_BASE;
+      // Application State (Default starts on Step 2 -> index 1)
+      const state = {
+        currentStep: 1,
+        isPlaying: true,
+        speed: 1.0,
+        stepElapsed: 0,
+        autoAdvanceDuration: 7.5,
+        lastFrameTime: 0,
+        rafId: null
+      };
+
+      // DOM Element References
+      const flowchartEl = document.getElementById('flowchart-list');
+      const stageBadgeEl = document.getElementById('stage-badge');
+      const stageTitleEl = document.getElementById('stage-title');
+      const stageDescEl = document.getElementById('stage-desc');
+      const tensorTextEl = document.getElementById('tensor-text');
+      const stepCounterEl = document.getElementById('step-counter');
+      const stepProgressBarEl = document.getElementById('step-progress-bar');
+      const autoTimerBarEl = document.getElementById('auto-timer-bar');
+      const autoplayStatusEl = document.getElementById('autoplay-status');
+      const btnPlay = document.getElementById('btn-play');
+      const playIconEl = document.getElementById('play-icon');
+      const playLabelEl = document.getElementById('play-label');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      const canvas = document.getElementById('cnn-canvas');
+      const canvasWrapper = document.getElementById('canvas-wrapper');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      // Logical Virtual Canvas Dimensions
+      const VW = 840;
+      const VH = 440;
+
+      // Cached resize dimensions to prevent ResizeObserver infinite loops
+      let lastCssW = 0;
+      let lastCssH = 0;
+      let lastDpr = 0;
+      let resizeRafPending = false;
+
+      // Safe High-DPI Canvas Resize Function
+      function resizeCanvas() {
+        if (!canvas || !canvasWrapper || !ctx) return;
+        const rect = canvasWrapper.getBoundingClientRect();
+        const cssW = Math.round(rect.width);
+        const cssH = Math.round(rect.height);
+        if (cssW < 10 || cssH < 10) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        if (cssW === lastCssW && cssH === lastCssH && dpr === lastDpr) {
+          return;
+        }
+
+        lastCssW = cssW;
+        lastCssH = cssH;
+        lastDpr = dpr;
+
+        canvas.width = Math.max(1, Math.round(cssW * dpr));
+        canvas.height = Math.max(1, Math.round(cssH * dpr));
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale((cssW / VW) * dpr, (cssH / VH) * dpr);
+      }
+
+      function scheduleResize() {
+        if (resizeRafPending) return;
+        resizeRafPending = true;
+        requestAnimationFrame(() => {
+          resizeRafPending = false;
+          resizeCanvas();
+        });
+      }
+
+      // Build Left 10-Step Flowchart
+      function buildFlowchart() {
+        if (!flowchartEl) return;
+        flowchartEl.innerHTML = '';
+
+        STEPS.forEach((step, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.index = String(idx);
+          btn.className = 'step-card w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400';
+          btn.innerHTML = `
+            <span class="step-badge w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 transition-colors">
+              ${step.id}
+            </span>
+            <span class="step-label text-xs font-semibold leading-tight truncate">
+              ${step.title}
+            </span>
+          `;
+          btn.addEventListener('click', () => goToStep(idx));
+          flowchartEl.appendChild(btn);
+
+          if (idx < STEPS.length - 1) {
+            const arrowWrap = document.createElement('div');
+            arrowWrap.className = 'flex justify-start pl-[18px] py-0.5 arrow-connector';
+            arrowWrap.innerHTML = `
+              <svg class="w-3 h-3 transition-colors" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v14m0 0l-5-5m5 5l5-5" />
+              </svg>
+            `;
+            flowchartEl.appendChild(arrowWrap);
+          }
+        });
+      }
+
+      // Sync UI Elements to State
+      function updateUI() {
+        const step = STEPS[state.currentStep];
+        stageBadgeEl.textContent = step.code;
+        stageTitleEl.textContent = step.title;
+        stageDescEl.textContent = step.desc;
+        tensorTextEl.textContent = step.tensor;
+        stepCounterEl.textContent = `${step.id}/${STEPS.length}`;
+        stepProgressBarEl.style.width = `${(step.id / STEPS.length) * 100}%`;
+
+        const cards = flowchartEl.querySelectorAll('.step-card');
+        cards.forEach((card, idx) => {
+          const badge = card.querySelector('.step-badge');
+          const label = card.querySelector('.step-label');
+          if (idx === state.currentStep) {
+            card.className = 'step-card w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400 bg-[#FFF7ED] border-orange-500 shadow-sm ring-1 ring-orange-400/40';
+            badge.className = 'step-badge w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 transition-colors bg-orange-500 text-white';
+            label.className = 'step-label text-xs font-bold leading-tight truncate text-slate-900';
+          } else {
+            card.className = 'step-card w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white border-slate-200 hover:border-blue-300';
+            badge.className = 'step-badge w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 transition-colors bg-blue-600 text-white';
+            label.className = 'step-label text-xs font-semibold leading-tight truncate text-slate-700';
+          }
+        });
+
+        const arrows = flowchartEl.querySelectorAll('.arrow-connector');
+        arrows.forEach((arrow, idx) => {
+          arrow.className = `flex justify-start pl-[18px] py-0.5 arrow-connector ${idx === state.currentStep ? 'text-orange-500' : 'text-blue-400'}`;
+        });
+
+        if (state.isPlaying) {
+          playIconEl.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+          playLabelEl.textContent = '일시정지';
+          btnPlay.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 active:scale-95 shadow-sm transition min-w-[96px] justify-center';
+          autoplayStatusEl.textContent = `자동 재생 (${state.speed}x)`;
+        } else {
+          playIconEl.innerHTML = '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+          playLabelEl.textContent = '자동 재생';
+          btnPlay.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 shadow-sm transition min-w-[96px] justify-center';
+          autoplayStatusEl.textContent = '수동 모드 (현재 단계 반복)';
+        }
+      }
+
+      function goToStep(idx) {
+        state.currentStep = ((idx % STEPS.length) + STEPS.length) % STEPS.length;
+        state.stepElapsed = 0;
+        updateUI();
+      }
+
+      // Bind Control Events
+      btnPrev.addEventListener('click', () => goToStep(state.currentStep - 1));
+      btnNext.addEventListener('click', () => goToStep(state.currentStep + 1));
+      btnPlay.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        updateUI();
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.speed);
+          if (!Number.isFinite(val) || val <= 0) return;
+          state.speed = val;
+          speedBtns.forEach((b) => {
+            b.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+          });
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-blue-600 shadow-sm transition';
+          updateUI();
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'ArrowRight') {
+          goToStep(state.currentStep + 1);
+        } else if (e.key === 'ArrowLeft') {
+          goToStep(state.currentStep - 1);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          state.isPlaying = !state.isPlaying;
+          updateUI();
+        }
+      });
+
+      // ======================================================================
+      // Canvas Drawing Helper Primitives
+      // ======================================================================
+
+      function roundRect(c, x, y, w, h, r) {
+        const radius = Math.min(r || 8, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawBadge(c, x, y, text, bgColor, textColor, fontSize) {
+        const fs = fontSize || 12;
+        c.save();
+        c.font = `700 ${fs}px 'Noto Sans KR', sans-serif`;
+        const padX = 11;
+        const w = c.measureText(text).width + padX * 2;
+        const h = fs + 11;
+        roundRect(c, x - w / 2, y - h / 2, w, h, h / 2);
+        c.fillStyle = bgColor;
+        c.fill();
+        c.fillStyle = textColor || '#FFFFFF';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(text, x, y + 0.5);
+        c.restore();
+      }
+
+      function drawArrow(c, x1, y1, x2, y2, color, lineWidth, headLen) {
+        const lw = lineWidth || 2.5;
+        const hl = headLen || 9;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        c.save();
+        c.strokeStyle = color || COLORS.blue;
+        c.fillStyle = color || COLORS.blue;
+        c.lineWidth = lw;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2 - Math.cos(angle) * (hl * 0.6), y2 - Math.sin(angle) * (hl * 0.6));
+        c.stroke();
+
+        c.beginPath();
+        c.moveTo(x2, y2);
+        c.lineTo(x2 - hl * Math.cos(angle - Math.PI / 6), y2 - hl * Math.sin(angle - Math.PI / 6));
+        c.lineTo(x2 - hl * Math.cos(angle + Math.PI / 6), y2 - hl * Math.sin(angle + Math.PI / 6));
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      function drawApple(c, cx, cy, scale) {
+        const s = scale || 1;
+        c.save();
+        c.translate(cx, cy);
+        c.scale(s, s);
+
+        // Ground shadow
+        c.fillStyle = 'rgba(15, 23, 42, 0.1)';
+        c.beginPath();
+        c.ellipse(0, 56, 40, 10, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Stem
+        c.strokeStyle = '#78350F';
+        c.lineWidth = 5;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(0, -36);
+        c.quadraticCurveTo(3, -54, 12, -62);
+        c.stroke();
+
+        // Leaf
+        c.fillStyle = '#16A34A';
+        c.beginPath();
+        c.moveTo(4, -46);
+        c.quadraticCurveTo(26, -66, 38, -46);
+        c.quadraticCurveTo(20, -34, 4, -46);
+        c.fill();
+        c.strokeStyle = '#15803D';
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        // Apple Body
+        const grad = c.createRadialGradient(-16, -14, 6, 0, 5, 58);
+        grad.addColorStop(0, '#F87171');
+        grad.addColorStop(0.45, '#DC2626');
+        grad.addColorStop(1, '#991B1B');
+
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(0, -35);
+        c.bezierCurveTo(-26, -50, -56, -24, -48, 12);
+        c.bezierCurveTo(-42, 42, -18, 54, 0, 46);
+        c.bezierCurveTo(18, 54, 42, 42, 48, 12);
+        c.bezierCurveTo(56, -24, 26, -50, 0, -35);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = '#7F1D1D';
+        c.lineWidth = 1.8;
+        c.stroke();
+
+        // Specular highlight
+        c.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        c.beginPath();
+        c.ellipse(-20, -10, 10, 20, -0.35, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawSubtleGridBg(c) {
+        c.save();
+        c.fillStyle = '#F8FAFC';
+        c.fillRect(0, 0, VW, VH);
+        c.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        c.lineWidth = 1;
+        for (let x = 20; x < VW; x += 28) {
+          c.beginPath();
+          c.moveTo(x, 0);
+          c.lineTo(x, VH);
+          c.stroke();
+        }
+        for (let y = 20; y < VH; y += 28) {
+          c.beginPath();
+          c.moveTo(0, y);
+          c.lineTo(VW, y);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // ======================================================================
+      // STEP 01: 입력 이미지와 RGB 채널
+      // ======================================================================
+      const RGB_MATRICES = {
+        R: [
+          [210, 224, 198, 175],
+          [232, 245, 220, 190],
+          [218, 238, 212, 184],
+          [185, 205, 192, 162]
+        ],
+        G: [
+          [52, 48, 60, 74],
+          [44, 38, 50, 62],
+          [48, 42, 54, 68],
+          [64, 58, 66, 78]
+        ],
+        B: [
+          [46, 40, 52, 66],
+          [38, 32, 44, 56],
+          [42, 36, 48, 60],
+          [58, 52, 58, 70]
+        ]
+      };
+
+      function drawStep01(t) {
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('원본 입력 이미지 (128×128)', 145, 38);
+        ctx.fillText('픽셀 행렬 분해 (R · G · B 3채널)', 585, 38);
+
+        // Left Apple Card
+        roundRect(ctx, 40, 54, 210, 294, 18);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        drawApple(ctx, 145, 204, 1.32);
+
+        // Magnifying glass scanning pixels
+        const sweepIdx = Math.floor(t * 1.4) % 16;
+        const sRow = Math.floor(sweepIdx / 4);
+        const sCol = sweepIdx % 4;
+        const lensX = 115 + sCol * 18 + Math.sin(t * 2) * 2.5;
+        const lensY = 174 + sRow * 16 + Math.cos(t * 2) * 2.5;
+
+        ctx.save();
+        ctx.strokeStyle = COLORS.slate700;
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lensX + 22, lensY + 22);
+        ctx.lineTo(lensX + 50, lensY + 50);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lensX, lensY, 29, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = COLORS.slate800;
+        ctx.stroke();
+
+        // Pixel grid inside lens
+        ctx.beginPath();
+        ctx.arc(lensX, lensY, 25, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 1;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(lensX + i * 10, lensY - 26);
+          ctx.lineTo(lensX + i * 10, lensY + 26);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(lensX - 26, lensY + i * 10);
+          ctx.lineTo(lensX + 26, lensY + i * 10);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Live Pixel Readout
+        const rVal = RGB_MATRICES.R[sRow][sCol];
+        const gVal = RGB_MATRICES.G[sRow][sCol];
+        const bVal = RGB_MATRICES.B[sRow][sCol];
+        roundRect(ctx, 48, 364, 194, 42, 12);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = COLORS.redDark;
+        ctx.fillText(`R:${rVal}`, 86, 385);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText(`G:${gVal}`, 145, 385);
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText(`B:${bVal}`, 204, 385);
+
+        // Flow Arrow
+        drawArrow(ctx, 268, 204, 344, 204, COLORS.blue, 3.5, 11);
+        drawBadge(ctx, 306, 176, 'RGB 분해', COLORS.blue, COLORS.white, 11);
+
+        // 3 Stacked RGB Matrices
+        const channels = [
+          { key: 'R', name: 'Red (R) 채널', ox: 365, oy: 74, fill: '#FEE2E2', border: COLORS.red, text: COLORS.redDark, badgeBg: COLORS.red },
+          { key: 'G', name: 'Green (G) 채널', ox: 478, oy: 128, fill: '#D1FAE5', border: COLORS.green, text: COLORS.greenDark, badgeBg: COLORS.green },
+          { key: 'B', name: 'Blue (B) 채널', ox: 591, oy: 182, fill: '#DBEAFE', border: COLORS.blue, text: COLORS.blueDark, badgeBg: COLORS.blue }
+        ];
+
+        const cellW = 46;
+        const cellH = 38;
+
+        channels.forEach((ch) => {
+          const mat = RGB_MATRICES[ch.key];
+          const totalW = cellW * 4;
+          const totalH = cellH * 4;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
+          roundRect(ctx, ch.ox - 6, ch.oy - 6, totalW + 12, totalH + 12, 12);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.restore();
+
+          roundRect(ctx, ch.ox - 6, ch.oy - 6, totalW + 12, totalH + 12, 12);
+          ctx.strokeStyle = ch.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          drawBadge(ctx, ch.ox + totalW / 2, ch.oy - 17, ch.name, ch.badgeBg, COLORS.white, 11);
+
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const cx = ch.ox + c * cellW;
+              const cy = ch.oy + r * cellH;
+              const isSel = (r === sRow && c === sCol);
+
+              ctx.fillStyle = isSel ? COLORS.orangeLight : ch.fill;
+              ctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+              ctx.strokeStyle = isSel ? COLORS.orange : 'rgba(255,255,255,0.9)';
+              ctx.lineWidth = isSel ? 2.5 : 1.2;
+              ctx.strokeRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+              ctx.fillStyle = isSel ? COLORS.orangeDark : ch.text;
+              ctx.font = `${isSel ? '700' : '600'} 13px 'JetBrains Mono', monospace`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(mat[r][c]), cx + cellW / 2, cy + cellH / 2);
+            }
+          }
+        });
+
+        ctx.fillStyle = COLORS.slate600;
+        ctx.font = "500 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'left';
+        ctx.fillText('※ 붉은 사과 영역은 R값이 높고(190~245), G·B값이 낮게 기록됩니다.', 362, 404);
+      }
+
+      // ======================================================================
+      // STEP 02: 커널(Kernel)과 필터(Filter)의 이동 (ENHANCED 3D -> 2D REDUCTION)
+      // ======================================================================
+      const STEP2_SCALARS = [
+        // 9 positions (3x3 output): [S_R, S_G, S_B] with bias b = +1
+        [14, -3, 5],
+        [18, 2, 4],
+        [11, -1, 3],
+        [20, 4, 6],
+        [24, 6, 7],
+        [16, 3, 5],
+        [12, -2, 4],
+        [17, 1, 5],
+        [13, 0, 3]
+      ];
+      const STEP2_BIAS = 1;
+
+      function drawStep02(t) {
+        // 9 output positions on 5x5 input using 3x3 sliding window
+        const totalPos = 9;
+        const raw = (t * 0.95) % totalPos;
+        const curIdx = Math.floor(raw);
+        const frac = raw - curIdx;
+        const nextIdx = (curIdx + 1) % totalPos;
+
+        const curR = Math.floor(curIdx / 3);
+        const curC = curIdx % 3;
+        const nxtR = Math.floor(nextIdx / 3);
+        const nxtC = nextIdx % 3;
+
+        // Smooth sliding transition at the end of each dwell
+        const moveP = frac > 0.74 ? (frac - 0.74) / 0.26 : 0;
+        const ease = moveP * moveP * (3 - 2 * moveP);
+        const interpR = nextIdx === 0 ? curR : curR + (nxtR - curR) * ease;
+        const interpC = nextIdx === 0 ? curC : curC + (nxtC - curC) * ease;
+
+        // Section Headers
+        ctx.font = "700 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = COLORS.slate700;
+        ctx.fillText('① 3D 입력 (5×5×3)', 84, 24);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText('② 3D 필터 1개 (3×3×3)', 260, 24);
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.fillText('③ 채널 합산 (3D → 2D)', 476, 24);
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText('④ 2D 특징 맵 1장 (3×3×1)', 706, 24);
+
+        const chConfigs = [
+          {
+            name: 'R 채널',
+            kName: 'K_R',
+            sName: 'S_R',
+            inX: 28,
+            inY: 48,
+            kY: 64,
+            cy: 93,
+            bg: '#FEE2E2',
+            border: COLORS.red,
+            dark: COLORS.redDark,
+            winFill: 'rgba(239, 68, 68, 0.28)'
+          },
+          {
+            name: 'G 채널',
+            kName: 'K_G',
+            sName: 'S_G',
+            inX: 40,
+            inY: 154,
+            kY: 170,
+            cy: 199,
+            bg: '#D1FAE5',
+            border: COLORS.green,
+            dark: COLORS.greenDark,
+            winFill: 'rgba(16, 185, 129, 0.28)'
+          },
+          {
+            name: 'B 채널',
+            kName: 'K_B',
+            sName: 'S_B',
+            inX: 52,
+            inY: 260,
+            kY: 276,
+            cy: 305,
+            bg: '#DBEAFE',
+            border: COLORS.blue,
+            dark: COLORS.blueDark,
+            winFill: 'rgba(59, 130, 246, 0.28)'
+          }
+        ];
+
+        // Dashed Box Enclosing the Single 3D Filter (3x3x3 = 3 stacked 2D kernels)
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        roundRect(ctx, 192, 42, 136, 316, 14);
+        ctx.fillStyle = 'rgba(236, 253, 245, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.green;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "700 10.5px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('= 2D 커널 3개 묶음', 260, 54);
+
+        const curScalars = STEP2_SCALARS[curIdx];
+        const curSum = curScalars[0] + curScalars[1] + curScalars[2] + STEP2_BIAS;
+        const sumCx = 486;
+        const sumCy = 199;
+
+        // Draw Each Channel: Input 5x5 + Sliding 3x3 Window + (*) + 2D Kernel + Signal Line to (Σ + b)
+        const inCell = 18;
+        const kCell = 20;
+        const kX = 230;
+
+        chConfigs.forEach((ch, idx) => {
+          // Channel small label on left
+          ctx.save();
+          ctx.fillStyle = ch.dark;
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ch.name.charAt(0), ch.inX - 6, ch.cy);
+          ctx.restore();
+
+          // 5x5 Input Grid for this channel
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+              const x = ch.inX + c * inCell;
+              const y = ch.inY + r * inCell;
+              const inWin = (r >= curR && r < curR + 3 && c >= curC && c < curC + 3);
+              ctx.fillStyle = inWin ? ch.bg : '#FFFFFF';
+              ctx.fillRect(x, y, inCell, inCell);
+              ctx.strokeStyle = inWin ? ch.border : COLORS.slate300;
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x, y, inCell, inCell);
+            }
+          }
+
+          // Synchronized 3x3 Sliding Window at exact same (interpR, interpC)
+          const wx = ch.inX + interpC * inCell;
+          const wy = ch.inY + interpR * inCell;
+          ctx.fillStyle = ch.winFill;
+          ctx.fillRect(wx, wy, inCell * 3, inCell * 3);
+          ctx.strokeStyle = ch.dark;
+          ctx.lineWidth = 2.4;
+          ctx.strokeRect(wx, wy, inCell * 3, inCell * 3);
+
+          // Convolution operator (*) between input patch and corresponding 2D kernel
+          ctx.fillStyle = ch.dark;
+          ctx.font = "800 18px 'Inter', sans-serif";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('∗', 172, ch.cy + 1);
+
+          // Subtle connector line from sliding window to kernel
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = ch.border;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(ch.inX + inCell * 5 + 3, ch.cy);
+          ctx.lineTo(160, ch.cy);
+          ctx.moveTo(184, ch.cy);
+          ctx.lineTo(kX - 4, ch.cy);
+          ctx.stroke();
+          ctx.restore();
+
+          // 3x3 2D Kernel Grid (K_R, K_G, K_B)
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const x = kX + c * kCell;
+              const y = ch.kY + r * kCell;
+              ctx.fillStyle = ch.bg;
+              ctx.fillRect(x, y, kCell, kCell);
+              ctx.strokeStyle = ch.border;
+              ctx.lineWidth = 1.2;
+              ctx.strokeRect(x, y, kCell, kCell);
+            }
+          }
+          ctx.strokeStyle = ch.dark;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(kX, ch.kY, kCell * 3, kCell * 3);
+
+          // Kernel label (K_R, K_G, K_B)
+          ctx.fillStyle = ch.dark;
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ch.kName, kX + kCell * 1.5, ch.kY + kCell * 3 + 12);
+
+          // Curved Signal Path from 2D Kernel -> Summation Node (Σ + b)
+          const sx = kX + kCell * 3 + 4;
+          const sy = ch.cy;
+          const ex = sumCx - 35;
+          const ey = sumCy + (idx - 1) * 14;
+          const cp1x = sx + 68;
+          const cp1y = sy;
+          const cp2x = ex - 44;
+          const cp2y = ey;
+
+          ctx.save();
+          ctx.strokeStyle = ch.border;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey);
+          ctx.stroke();
+          ctx.restore();
+
+          // Animated glowing signal particle traveling along the curve
+          const p = (frac * 1.35) % 1;
+          const inv = 1 - p;
+          const px = inv * inv * inv * sx + 3 * inv * inv * p * cp1x + 3 * inv * p * p * cp2x + p * p * p * ex;
+          const py = inv * inv * inv * sy + 3 * inv * inv * p * cp1y + 3 * inv * p * p * cp2y + p * p * p * ey;
+
+          ctx.save();
+          ctx.shadowColor = ch.border;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fillStyle = ch.border;
+          ctx.fill();
+          ctx.strokeStyle = COLORS.white;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          // Scalar Value Pill (S_R, S_G, S_B)
+          const sVal = curScalars[idx];
+          const sText = `${ch.sName}=${sVal >= 0 ? sVal : sVal}`;
+          roundRect(ctx, 344, ch.cy - 12, 68, 24, 12);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.strokeStyle = ch.border;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = ch.dark;
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sText, 378, ch.cy + 0.5);
+        });
+
+        // Prominent Summation Node (Σ + b)
+        const pulse = 0.5 + 0.5 * Math.sin(t * 5);
+        ctx.save();
+        ctx.shadowColor = `rgba(249, 115, 22, ${0.25 + pulse * 0.25})`;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(sumCx, sumCy, 32, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.orange;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orangeDark;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = COLORS.white;
+        ctx.font = "800 18px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Σ + b', sumCx, sumCy - 2);
+        ctx.font = "600 9.5px 'Noto Sans KR', sans-serif";
+        ctx.fillStyle = '#FFEDD5';
+        ctx.fillText('채널 합산', sumCx, sumCy + 16);
+
+        // Live Summation Equation Box below (Σ + b)
+        roundRect(ctx, 412, 246, 152, 72, 12);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText('S_R + S_G + S_B + b', 488, 263);
+
+        const eqLine = `${curScalars[0]}+(${curScalars[1]})+${curScalars[2]}+${STEP2_BIAS} = ${curSum}`;
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.font = "800 11.5px 'JetBrains Mono', monospace";
+        ctx.fillText(eqLine, 488, 284);
+
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "700 10.5px 'Noto Sans KR', sans-serif";
+        ctx.fillText('→ 단일 스칼라 값', 488, 304);
+
+        // Arrow from Summation Node -> 2D Feature Map
+        drawArrow(ctx, sumCx + 36, sumCy, 606, sumCy, COLORS.greenDark, 3.2, 10);
+
+        // Right Side: Single Flat 2D Feature Map (3x3 x 1)
+        const outOx = 618;
+        const outOy = 112;
+        const outCell = 58;
+
+        // Subtle card framing the 2D feature map
+        roundRect(ctx, outOx - 12, outOy - 12, outCell * 3 + 24, outCell * 3 + 24, 14);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const idx = r * 3 + c;
+            const s = STEP2_SCALARS[idx];
+            const val = s[0] + s[1] + s[2] + STEP2_BIAS;
+            const x = outOx + c * outCell;
+            const y = outOy + r * outCell;
+            const isCur = idx === curIdx;
+            const isFilled = idx <= curIdx;
+
+            roundRect(ctx, x + 2, y + 2, outCell - 4, outCell - 4, 8);
+            ctx.fillStyle = isCur ? COLORS.green : (isFilled ? COLORS.blueLight : COLORS.slate100);
+            ctx.fill();
+            ctx.strokeStyle = isCur ? COLORS.orange : (isFilled ? COLORS.blue : COLORS.slate300);
+            ctx.lineWidth = isCur ? 3 : 1.4;
+            ctx.stroke();
+
+            if (isFilled) {
+              ctx.fillStyle = isCur ? COLORS.white : COLORS.blueDark;
+              ctx.font = "800 16px 'JetBrains Mono', monospace";
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(val), x + outCell / 2, y + outCell / 2);
+            }
+          }
+        }
+
+        // Depth = 1 Indicator under 2D map
+        drawBadge(ctx, outOx + outCell * 1.5, outOy + outCell * 3 + 30, `좌표 (${curR + 1},${curC + 1}) 기록 · 깊이(Depth) = 1`, COLORS.blueBg, COLORS.blueDark, 11);
+
+        // Bottom Core Takeaway Callout Banner
+        roundRect(ctx, 24, 376, 792, 46, 12);
+        ctx.fillStyle = '#FFF7ED';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.font = "700 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          '깊이(채널 3)가 합산으로 소멸 → 필터 1개 = 2D 특징 맵 1장  (필터 32개 사용 시 2D 맵 32장이 쌓여 3D 출력 형성)',
+          VW / 2,
+          399
+        );
+      }
+
+      // ======================================================================
+      // STEP 03: 합성곱(Convolution) 연산
+      // ======================================================================
+      const CONV_INPUT = [
+        [2, 4, 1],
+        [3, 5, 2],
+        [1, 3, 4]
+      ];
+      const CONV_KERNEL = [
+        [1, 0, -1],
+        [2, 0, -2],
+        [1, 0, -1]
+      ];
+
+      function drawStep03(t) {
+        const phase = Math.floor(t * 1.8) % 11;
+        const activeIdx = Math.min(phase, 8);
+        const isDone = phase >= 9;
+
+        const cellSize = 62;
+        const inX = 58, inY = 88;
+        const kX = 308, kY = 88;
+
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText('수용 영역 (3×3 입력)', inX + cellSize * 1.5, 60);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText('커널 가중치 (3×3 필터)', kX + cellSize * 1.5, 60);
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.fillText('합성곱 출력', 688, 60);
+
+        let runningSum = 0;
+        const terms = [];
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const idx = r * 3 + c;
+            const xVal = CONV_INPUT[r][c];
+            const wVal = CONV_KERNEL[r][c];
+            const prod = xVal * wVal;
+
+            const isCurrent = !isDone && idx === activeIdx;
+            const isVisited = isDone || idx <= activeIdx;
+            if (isVisited) {
+              runningSum += prod;
+              terms.push(`(${xVal}×${wVal})`);
+            }
+
+            // Input cell
+            const ix = inX + c * cellSize;
+            const iy = inY + r * cellSize;
+            roundRect(ctx, ix + 2, iy + 2, cellSize - 4, cellSize - 4, 8);
+            ctx.fillStyle = isCurrent ? COLORS.orangeLight : (isVisited ? COLORS.blueLight : COLORS.blueBg);
+            ctx.fill();
+            ctx.strokeStyle = isCurrent ? COLORS.orange : COLORS.blue;
+            ctx.lineWidth = isCurrent ? 3 : 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = isCurrent ? COLORS.orangeDark : COLORS.blueDark;
+            ctx.font = "700 20px 'JetBrains Mono', monospace";
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(xVal), ix + cellSize / 2, iy + cellSize / 2);
+
+            // Kernel cell
+            const kx = kX + c * cellSize;
+            const ky = kY + r * cellSize;
+            roundRect(ctx, kx + 2, ky + 2, cellSize - 4, cellSize - 4, 8);
+            ctx.fillStyle = isCurrent ? COLORS.orangeLight : (isVisited ? COLORS.greenLight : '#ECFDF5');
+            ctx.fill();
+            ctx.strokeStyle = isCurrent ? COLORS.orange : COLORS.green;
+            ctx.lineWidth = isCurrent ? 3 : 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = isCurrent ? COLORS.orangeDark : (wVal < 0 ? COLORS.redDark : COLORS.greenDark);
+            ctx.font = "700 20px 'JetBrains Mono', monospace";
+            ctx.fillText(String(wVal), kx + cellSize / 2, ky + cellSize / 2);
+          }
+        }
+
+        ctx.fillStyle = COLORS.slate700;
+        ctx.font = "800 30px 'Inter', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×', 276, inY + cellSize * 1.5);
+
+        drawArrow(ctx, 514, inY + cellSize * 1.5, 594, inY + cellSize * 1.5, isDone ? COLORS.green : COLORS.orange, 3.5, 11);
+        drawBadge(ctx, 554, inY + cellSize * 1.5 - 26, '원소별 곱·합', COLORS.orange, COLORS.white, 11);
+
+        // Output Scalar Box
+        const outBoxX = 618, outBoxY = 118, outBoxSize = 140;
+        ctx.save();
+        if (isDone) {
+          ctx.shadowColor = 'rgba(16, 185, 129, 0.35)';
+          ctx.shadowBlur = 18;
+        }
+        roundRect(ctx, outBoxX, outBoxY, outBoxSize, outBoxSize, 18);
+        ctx.fillStyle = isDone ? COLORS.green : '#ECFDF5';
+        ctx.fill();
+        ctx.strokeStyle = isDone ? COLORS.greenDark : COLORS.green;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = isDone ? COLORS.white : COLORS.greenDark;
+        ctx.font = "800 44px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(runningSum), outBoxX + outBoxSize / 2, outBoxY + outBoxSize / 2 - 6);
+
+        ctx.fillStyle = isDone ? COLORS.greenLight : COLORS.slate500;
+        ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+        ctx.fillText(isDone ? '연산 완료!' : '누적 합계', outBoxX + outBoxSize / 2, outBoxY + outBoxSize - 24);
+
+        // Bottom Live Equation Banner
+        roundRect(ctx, 42, 322, 756, 86, 14);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const curR = Math.floor(activeIdx / 3);
+        const curC = activeIdx % 3;
+        const curX = CONV_INPUT[curR][curC];
+        const curW = CONV_KERNEL[curR][curC];
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.fillText(
+          isDone
+            ? '최종 합성곱 결과 (Element-wise Multiplication & Sum):'
+            : `현재 연산 [${activeIdx + 1}/9]:  입력(${curX}) × 가중치(${curW}) = ${curX * curW}`,
+          60,
+          348
+        );
+
+        ctx.fillStyle = COLORS.slate700;
+        ctx.font = "600 12px 'JetBrains Mono', monospace";
+        ctx.fillText(`${terms.join(' + ')} = ${runningSum}`, 60, 382);
+      }
+
+      // ======================================================================
+      // STEP 04: 패딩(Padding)과 출력 크기 변화 (5x5 -> P=1 -> 7x7 -> 5x5)
+      // ======================================================================
+      const PAD5_DATA = [
+        [4, 7, 2, 5, 3],
+        [6, 9, 8, 3, 4],
+        [5, 2, 6, 7, 8],
+        [1, 8, 4, 2, 5],
+        [3, 5, 7, 4, 6]
+      ];
+
+      function drawStep04(t) {
+        const stepIdx = Math.floor(t * 2.0) % 25;
+        const outR = Math.floor(stepIdx / 5);
+        const outC = stepIdx % 5;
+
+        const cell = 40;
+        const gx = 68, gy = 74;
+
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText('Zero-Padding 적용 (5×5 → 7×7)', gx + cell * 3.5, 44);
+
+        // 7x7 Padded Grid
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const x = gx + c * cell;
+            const y = gy + r * cell;
+            const isPad = (r === 0 || r === 6 || c === 0 || c === 6);
+
+            ctx.save();
+            if (isPad) {
+              ctx.fillStyle = COLORS.slate100;
+              ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
+              ctx.setLineDash([4, 3]);
+              ctx.strokeStyle = COLORS.slate400;
+              ctx.lineWidth = 1.4;
+              ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+            } else {
+              ctx.fillStyle = COLORS.blueLight;
+              ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4);
+              ctx.strokeStyle = COLORS.blue;
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+            }
+            ctx.restore();
+
+            ctx.fillStyle = isPad ? COLORS.slate400 : COLORS.blueDark;
+            ctx.font = `${isPad ? '600' : '700'} 13.5px 'JetBrains Mono', monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isPad ? '0' : String(PAD5_DATA[r - 1][c - 1]), x + cell / 2, y + cell / 2);
+          }
+        }
+
+        // Active 3x3 Kernel Window
+        const wx = gx + outC * cell;
+        const wy = gy + outR * cell;
+        roundRect(ctx, wx + 1, wy + 1, cell * 3 - 2, cell * 3 - 2, 6);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.greenDark;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        // Center pixel marker
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(wx + cell + 4, wy + cell + 4, cell - 8, cell - 8);
+
+        // Middle Arrow
+        drawArrow(ctx, 376, 214, 458, 214, COLORS.green, 3.5, 11);
+        drawBadge(ctx, 417, 186, '3×3 Conv', COLORS.green, COLORS.white, 11);
+        drawBadge(ctx, 417, 242, 'P = 1', COLORS.orangeLight, COLORS.orangeDark, 11);
+
+        // Right: 5x5 Output Feature Map
+        const ox = 498, oy = 96, oCell = 46;
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('출력 특징 맵 (5×5 크기 유지!)', ox + oCell * 2.5, 68);
+
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const idx = r * 5 + c;
+            const x = ox + c * oCell;
+            const y = oy + r * oCell;
+            const isCur = idx === stepIdx;
+            const isFilled = idx <= stepIdx;
+
+            roundRect(ctx, x + 2, y + 2, oCell - 4, oCell - 4, 7);
+            ctx.fillStyle = isCur ? COLORS.green : (isFilled ? COLORS.greenLight : '#F8FAFC');
+            ctx.fill();
+            ctx.strokeStyle = isCur ? COLORS.orange : (isFilled ? COLORS.green : COLORS.slate300);
+            ctx.lineWidth = isCur ? 2.8 : 1.4;
+            ctx.stroke();
+
+            if (isFilled) {
+              ctx.fillStyle = isCur ? COLORS.white : COLORS.greenDark;
+              ctx.font = "700 13px 'JetBrains Mono', monospace";
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(PAD5_DATA[r][c] * 2 + 1), x + oCell / 2, y + oCell / 2);
+            }
+          }
+        }
+
+        // Comparison Callout
+        roundRect(ctx, 476, 354, 274, 52, 12);
+        ctx.fillStyle = '#FFF7ED';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.font = "700 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('패딩 없음(P=0): 5×5 → 3×3으로 축소', 613, 372);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText('패딩 적용(P=1): 5×5 → 5×5 크기 유지 ✓', 613, 392);
+      }
+
+      // ======================================================================
+      // STEP 05: 스트라이드(Stride)와 필터 이동 간격
+      // ======================================================================
+      function drawStep05(t) {
+        const panels = [
+          { x: 24, w: 384, title: 'Stride = 1 (1칸씩 이동)', stride: 1, outDim: 4, accent: COLORS.blue },
+          { x: 432, w: 384, title: 'Stride = 2 (2칸씩 건너뜀)', stride: 2, outDim: 2, accent: COLORS.orange }
+        ];
+
+        panels.forEach((p) => {
+          roundRect(ctx, p.x, 22, p.w, 344, 16);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.strokeStyle = COLORS.slate200;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          drawBadge(ctx, p.x + p.w / 2, 46, p.title, p.accent, COLORS.white, 12);
+
+          const totalPos = p.outDim * p.outDim;
+          const posIdx = Math.floor(t * (p.stride === 1 ? 1.8 : 1.0)) % totalPos;
+          const or = Math.floor(posIdx / p.outDim);
+          const oc = posIdx % p.outDim;
+          const inR = or * p.stride;
+          const inC = oc * p.stride;
+
+          const cell = 31;
+          const gx = p.x + 22;
+          const gy = 86;
+
+          ctx.fillStyle = COLORS.slate500;
+          ctx.font = "600 11px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = 'center';
+          ctx.fillText('입력 6×6', gx + cell * 3, gy - 10);
+
+          for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 6; c++) {
+              ctx.fillStyle = COLORS.blueBg;
+              ctx.fillRect(gx + c * cell + 1, gy + r * cell + 1, cell - 2, cell - 2);
+              ctx.strokeStyle = '#93C5FD';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(gx + c * cell + 1, gy + r * cell + 1, cell - 2, cell - 2);
+            }
+          }
+
+          // Jump arc arrow when moving horizontally
+          if (oc > 0) {
+            const prevX = gx + (oc - 1) * p.stride * cell + cell * 1.5;
+            const curX = gx + inC * cell + cell * 1.5;
+            const arcY = gy + inR * cell - 10;
+            ctx.save();
+            ctx.strokeStyle = COLORS.orange;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(prevX, gy + inR * cell + 4);
+            ctx.quadraticCurveTo((prevX + curX) / 2, arcY - 14, curX, gy + inR * cell + 4);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Active 3x3 Kernel
+          roundRect(ctx, gx + inC * cell + 1, gy + inR * cell + 1, cell * 3 - 2, cell * 3 - 2, 5);
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+          ctx.fill();
+          ctx.strokeStyle = COLORS.greenDark;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          drawArrow(ctx, gx + cell * 6 + 8, gy + cell * 3, gx + cell * 6 + 38, gy + cell * 3, p.accent, 2.5, 8);
+
+          const oCell = p.outDim === 4 ? 26 : 42;
+          const ox = gx + cell * 6 + 48;
+          const oy = gy + cell * 3 - (oCell * p.outDim) / 2;
+
+          ctx.fillStyle = COLORS.greenDark;
+          ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = 'center';
+          ctx.fillText(`출력 ${p.outDim}×${p.outDim}`, ox + (oCell * p.outDim) / 2, oy - 12);
+
+          for (let r = 0; r < p.outDim; r++) {
+            for (let c = 0; c < p.outDim; c++) {
+              const idx = r * p.outDim + c;
+              const isCur = idx === posIdx;
+              const isDone = idx <= posIdx;
+              roundRect(ctx, ox + c * oCell + 1.5, oy + r * oCell + 1.5, oCell - 3, oCell - 3, 5);
+              ctx.fillStyle = isCur ? COLORS.green : (isDone ? '#A7F3D0' : COLORS.slate100);
+              ctx.fill();
+              ctx.strokeStyle = isCur ? COLORS.orange : (isDone ? COLORS.greenDark : COLORS.slate300);
+              ctx.lineWidth = isCur ? 2.5 : 1.2;
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = COLORS.slate600;
+          ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            p.stride === 1
+              ? '총 16회 연산 · 세밀한 공간 정보 유지'
+              : '총 4회 연산 · 크기 절반 축소 (다운샘플링)',
+            p.x + p.w / 2,
+            336
+          );
+        });
+
+        roundRect(ctx, 130, 382, 580, 40, 12);
+        ctx.fillStyle = COLORS.blueBg;
+        ctx.fill();
+        ctx.strokeStyle = '#BFDBFE';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.font = "700 13px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('출력 크기 공식:  Out = ⌊(W - K + 2P) / S⌋ + 1   (6×6, K=3, P=0)', VW / 2, 402);
+      }
+
+      // ======================================================================
+      // STEP 06: ReLU 활성화 함수
+      // ======================================================================
+      const RELU_MAT = [
+        [18, -12, 26],
+        [-24, 34, -8],
+        [9, -19, 15]
+      ];
+
+      function drawStep06(t) {
+        const scanIdx = Math.floor(t * 1.7) % 9;
+        const sr = Math.floor(scanIdx / 3);
+        const sc = scanIdx % 3;
+        const curVal = RELU_MAT[sr][sc];
+
+        const cell = 58;
+        const inX = 46, inY = 110;
+        const outX = 620, outY = 110;
+
+        ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = COLORS.slate700;
+        ctx.fillText('합성곱 출력 (양수/음수 혼재)', inX + cell * 1.5, 80);
+        ctx.fillStyle = COLORS.orangeDark;
+        ctx.fillText('ReLU 활성화 그래프', 420, 80);
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText('ReLU 통과 후 (음수 → 0)', outX + cell * 1.5, 80);
+
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const idx = r * 3 + c;
+            const val = RELU_MAT[r][c];
+            const isNeg = val < 0;
+            const isCur = idx === scanIdx;
+            const isProcessed = idx <= scanIdx;
+
+            const lx = inX + c * cell;
+            const ly = inY + r * cell;
+            roundRect(ctx, lx + 2, ly + 2, cell - 4, cell - 4, 8);
+            ctx.fillStyle = isNeg ? COLORS.redLight : COLORS.blueLight;
+            ctx.fill();
+            ctx.strokeStyle = isCur ? COLORS.orange : (isNeg ? COLORS.red : COLORS.blue);
+            ctx.lineWidth = isCur ? 3.2 : 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = isNeg ? COLORS.redDark : COLORS.blueDark;
+            ctx.font = "700 17px 'JetBrains Mono', monospace";
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(val > 0 ? `+${val}` : String(val), lx + cell / 2, ly + cell / 2);
+
+            const rx = outX + c * cell;
+            const ry = outY + r * cell;
+            roundRect(ctx, rx + 2, ry + 2, cell - 4, cell - 4, 8);
+            if (!isProcessed) {
+              ctx.fillStyle = '#F8FAFC';
+              ctx.strokeStyle = COLORS.slate300;
+            } else if (isNeg) {
+              ctx.fillStyle = COLORS.slate200;
+              ctx.strokeStyle = isCur ? COLORS.orange : COLORS.slate400;
+            } else {
+              ctx.fillStyle = COLORS.blueLight;
+              ctx.strokeStyle = isCur ? COLORS.orange : COLORS.blue;
+            }
+            ctx.fill();
+            ctx.lineWidth = isCur ? 3.2 : 1.5;
+            ctx.stroke();
+
+            if (isProcessed) {
+              ctx.fillStyle = isNeg ? COLORS.slate500 : COLORS.blueDark;
+              ctx.font = "700 17px 'JetBrains Mono', monospace";
+              ctx.fillText(isNeg ? '0' : `+${val}`, rx + cell / 2, ry + cell / 2);
+            }
+          }
+        }
+
+        // Middle ReLU Graph
+        const gx = 300, gy = 102, gw = 240, gh = 200;
+        roundRect(ctx, gx, gy, gw, gh, 16);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const ox = gx + gw / 2;
+        const oy = gy + gh - 52;
+
+        drawArrow(ctx, gx + 20, oy, gx + gw - 16, oy, COLORS.slate400, 1.5, 6);
+        drawArrow(ctx, ox, gy + gh - 18, ox, gy + 18, COLORS.slate400, 1.5, 6);
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "600 11px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText('x', gx + gw - 16, oy + 15);
+        ctx.fillText('f(x)', ox + 20, gy + 24);
+        ctx.fillText('0', ox - 10, oy + 14);
+
+        ctx.beginPath();
+        ctx.moveTo(gx + 28, oy);
+        ctx.lineTo(ox, oy);
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(gx + gw - 30, oy - 100);
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        const normX = Math.max(-1, Math.min(1, curVal / 36));
+        const dotX = ox + normX * 88;
+        const dotY = curVal > 0 ? oy - normX * 96 : oy;
+
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dotX, oy);
+        ctx.lineTo(dotX, dotY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.orange;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.white;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawBadge(ctx, ox, gy + gh - 20, `f(${curVal}) = ${Math.max(0, curVal)}`, curVal < 0 ? COLORS.red : COLORS.blue, COLORS.white, 11);
+
+        drawArrow(ctx, 232, 196, 290, 196, COLORS.slate400, 2.5, 8);
+        drawArrow(ctx, 550, 196, 608, 196, COLORS.blue, 2.5, 8);
+
+        drawBadge(ctx, VW / 2, 372, '음수 값 제거(0 변환)  ·  비선형성(Non-linearity) 확보', COLORS.orangeLight, COLORS.orangeDark, 12.5);
+      }
+
+      // ======================================================================
+      // STEP 07: Max Pooling과 Average Pooling
+      // ======================================================================
+      const POOL_MAT = [
+        [8, 4, 3, 7],
+        [2, 6, 9, 1],
+        [5, 3, 2, 4],
+        [1, 7, 8, 6]
+      ];
+
+      function drawStep07(t) {
+        const qIdx = Math.floor(t * 1.1) % 4;
+        const qr = Math.floor(qIdx / 2);
+        const qc = qIdx % 2;
+
+        const quadColors = [
+          { bg: '#FFEDD5', border: COLORS.orange },
+          { bg: '#DBEAFE', border: COLORS.blue },
+          { bg: '#D1FAE5', border: COLORS.green },
+          { bg: '#F3E8FF', border: COLORS.purple }
+        ];
+
+        const modes = [
+          { x: 24, title: 'Max Pooling (최댓값 추출)', type: 'max', accent: COLORS.orange },
+          { x: 432, title: 'Average Pooling (평균값 계산)', type: 'avg', accent: COLORS.blue }
+        ];
+
+        modes.forEach((m) => {
+          roundRect(ctx, m.x, 22, 384, 344, 16);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.strokeStyle = COLORS.slate200;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          drawBadge(ctx, m.x + 192, 46, m.title, m.accent, COLORS.white, 12);
+
+          const cell = 42;
+          const gx = m.x + 22;
+          const gy = 92;
+
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const bIdx = Math.floor(r / 2) * 2 + Math.floor(c / 2);
+              const isActiveQ = bIdx === qIdx;
+              const val = POOL_MAT[r][c];
+
+              let isMaxCell = false;
+              if (isActiveQ && m.type === 'max') {
+                const r0 = qr * 2, c0 = qc * 2;
+                const qMax = Math.max(
+                  POOL_MAT[r0][c0], POOL_MAT[r0][c0 + 1],
+                  POOL_MAT[r0 + 1][c0], POOL_MAT[r0 + 1][c0 + 1]
+                );
+                isMaxCell = (val === qMax);
+              }
+
+              const cx = gx + c * cell;
+              const cy = gy + r * cell;
+              roundRect(ctx, cx + 2, cy + 2, cell - 4, cell - 4, 6);
+              ctx.fillStyle = isMaxCell ? COLORS.orange : (isActiveQ ? quadColors[bIdx].bg : '#F8FAFC');
+              ctx.fill();
+              ctx.strokeStyle = isActiveQ ? quadColors[bIdx].border : COLORS.slate300;
+              ctx.lineWidth = isActiveQ ? 2 : 1;
+              ctx.stroke();
+
+              ctx.fillStyle = isMaxCell ? COLORS.white : COLORS.slate800;
+              ctx.font = `${isMaxCell ? '800' : '700'} 15px 'JetBrains Mono', monospace`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(val), cx + cell / 2, cy + cell / 2);
+            }
+          }
+
+          roundRect(ctx, gx + qc * cell * 2, gy + qr * cell * 2, cell * 2, cell * 2, 8);
+          ctx.strokeStyle = m.accent;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          drawArrow(ctx, gx + cell * 4 + 10, gy + cell * 2, gx + cell * 4 + 54, gy + cell * 2, m.accent, 4, 11);
+
+          const oCell = 52;
+          const ox = gx + cell * 4 + 66;
+          const oy = gy + cell * 2 - oCell;
+
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 2; c++) {
+              const bIdx = r * 2 + c;
+              const r0 = r * 2, c0 = c * 2;
+              const vals = [
+                POOL_MAT[r0][c0], POOL_MAT[r0][c0 + 1],
+                POOL_MAT[r0 + 1][c0], POOL_MAT[r0 + 1][c0 + 1]
+              ];
+              const res = m.type === 'max'
+                ? String(Math.max(...vals))
+                : (vals.reduce((a, b) => a + b, 0) / 4).toFixed(1);
+
+              const isCur = bIdx === qIdx;
+              const isFilled = bIdx <= qIdx;
+
+              roundRect(ctx, ox + c * oCell + 2, oy + r * oCell + 2, oCell - 4, oCell - 4, 8);
+              ctx.fillStyle = isCur ? m.accent : (isFilled ? quadColors[bIdx].bg : COLORS.slate100);
+              ctx.fill();
+              ctx.strokeStyle = isCur ? COLORS.slate900 : (isFilled ? quadColors[bIdx].border : COLORS.slate300);
+              ctx.lineWidth = isCur ? 2.5 : 1.5;
+              ctx.stroke();
+
+              if (isFilled) {
+                ctx.fillStyle = isCur ? COLORS.white : COLORS.slate900;
+                ctx.font = "700 15px 'JetBrains Mono', monospace";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(res, ox + c * oCell + oCell / 2, oy + r * oCell + oCell / 2);
+              }
+            }
+          }
+
+          const r0 = qr * 2, c0 = qc * 2;
+          const curVals = [
+            POOL_MAT[r0][c0], POOL_MAT[r0][c0 + 1],
+            POOL_MAT[r0 + 1][c0], POOL_MAT[r0 + 1][c0 + 1]
+          ];
+          const calcStr = m.type === 'max'
+            ? `max(${curVals.join(', ')}) = ${Math.max(...curVals)}`
+            : `(${curVals.join('+')}) / 4 = ${(curVals.reduce((a, b) => a + b, 0) / 4).toFixed(1)}`;
+
+          roundRect(ctx, m.x + 26, 304, 332, 42, 10);
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fill();
+          ctx.strokeStyle = COLORS.slate200;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = m.accent;
+          ctx.font = "700 13px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(calcStr, m.x + 192, 325);
+        });
+
+        drawBadge(ctx, VW / 2, 400, '공간 차원 축소 (4×4 → 2×2)  ·  핵심 특징 유지 및 연산량 감소', COLORS.orangeLight, COLORS.orangeDark, 12);
+      }
+
+      // ======================================================================
+      // STEP 08: Batch Normalization
+      // ======================================================================
+      function drawGaussian(c, ox, oy, width, height, mean, std, color, fillColor) {
+        c.save();
+        c.beginPath();
+        const samples = 80;
+        for (let i = 0; i <= samples; i++) {
+          const u = -4 + (8 * i) / samples;
+          const yVal = Math.exp(-0.5 * Math.pow((u - mean) / std, 2)) / (std * Math.sqrt(2 * Math.PI));
+          const px = ox + ((u + 4) / 8) * width;
+          const py = oy - yVal * height * 2.1;
+          if (i === 0) c.moveTo(px, oy);
+          c.lineTo(px, py);
+        }
+        c.lineTo(ox + width, oy);
+        c.closePath();
+        c.fillStyle = fillColor;
+        c.fill();
+
+        c.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const u = -4 + (8 * i) / samples;
+          const yVal = Math.exp(-0.5 * Math.pow((u - mean) / std, 2)) / (std * Math.sqrt(2 * Math.PI));
+          const px = ox + ((u + 4) / 8) * width;
+          const py = oy - yVal * height * 2.1;
+          if (i === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
+        }
+        c.strokeStyle = color;
+        c.lineWidth = 3;
+        c.stroke();
+        c.restore();
+      }
+
+      function drawStep08(t) {
+        const driftMean = 1.45 + Math.sin(t * 1.4) * 0.65;
+        const driftStd = 1.25 + Math.cos(t * 1.1) * 0.25;
+
+        // Left Card
+        roundRect(ctx, 30, 38, 330, 314, 18);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        drawBadge(ctx, 195, 64, '정규화 전 (치우친 미니배치)', COLORS.red, COLORS.white, 12);
+
+        const lx = 55, ly = 266, lw = 280, lh = 155;
+        ctx.strokeStyle = COLORS.slate300;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + lw, ly);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = COLORS.slate400;
+        ctx.beginPath();
+        ctx.moveTo(lx + lw / 2, ly);
+        ctx.lineTo(lx + lw / 2, ly - 150);
+        ctx.stroke();
+        ctx.restore();
+
+        drawGaussian(ctx, lx, ly, lw, lh, driftMean, driftStd, COLORS.red, 'rgba(239, 68, 68, 0.18)');
+
+        const meanPx = lx + ((driftMean + 4) / 8) * lw;
+        ctx.strokeStyle = COLORS.redDark;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(meanPx, ly);
+        ctx.lineTo(meanPx, ly - 140);
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.redDark;
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText(`μ = +${driftMean.toFixed(2)},  σ = ${driftStd.toFixed(2)}`, 195, 302);
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "500 11.5px 'Noto Sans KR', sans-serif";
+        ctx.fillText('층을 지날수록 분포가 흔들림 (내부 공변량 변화)', 195, 326);
+
+        // Middle Arrow & Formula
+        drawArrow(ctx, 372, 195, 468, 195, COLORS.blue, 3.5, 11);
+        drawBadge(ctx, 420, 162, '정규화 (BN)', COLORS.blue, COLORS.white, 11.5);
+
+        roundRect(ctx, 368, 218, 104, 52, 10);
+        ctx.fillStyle = COLORS.blueBg;
+        ctx.fill();
+        ctx.strokeStyle = '#93C5FD';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText('x̂=(x-μ)/σ', 420, 237);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText('y = γx̂ + β', 420, 256);
+
+        // Right Card
+        roundRect(ctx, 480, 38, 330, 314, 18);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        drawBadge(ctx, 645, 64, 'Batch Normalization 후', COLORS.green, COLORS.white, 12);
+
+        const rx = 505, ry = 266, rw = 280, rh = 155;
+        ctx.strokeStyle = COLORS.slate300;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + rw, ry);
+        ctx.stroke();
+
+        const gammaScale = 0.92 + Math.sin(t * 2) * 0.08;
+        drawGaussian(ctx, rx, ry, rw, rh, 0, gammaScale, COLORS.green, 'rgba(16, 185, 129, 0.22)');
+
+        ctx.strokeStyle = COLORS.blueDark;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rx + rw / 2, ry);
+        ctx.lineTo(rx + rw / 2, ry - 150);
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText('μ = 0.00,  σ = 1.00  (γ, β 조정)', 645, 302);
+        ctx.fillStyle = COLORS.slate600;
+        ctx.font = "500 11.5px 'Noto Sans KR', sans-serif";
+        ctx.fillText('안정적인 분포 유지 · 빠른 수렴 및 학습률 향상', 645, 326);
+
+        for (let i = 0; i < 6; i++) {
+          const p = (t * 0.55 + i / 6) % 1;
+          const dotX = 372 + p * 96;
+          const dotY = 195 + Math.sin(p * Math.PI * 2) * 4;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = COLORS.orange;
+          ctx.fill();
+        }
+
+        drawBadge(ctx, VW / 2, 396, '평균(0) · 분산(1) 정렬 후 스케일(γ) 및 이동(β) 파라미터로 최적 표현력 확보', COLORS.blueBg, COLORS.blueDark, 12);
+      }
+
+      // ======================================================================
+      // STEP 09: Residual Block과 Skip Connection
+      // ======================================================================
+      function drawStep09(t) {
+        const cycle = (t * 0.45) % 1;
+        const cy = 262;
+
+        // Input x
+        roundRect(ctx, 32, cy - 32, 74, 64, 14);
+        ctx.fillStyle = COLORS.blueLight;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.font = "800 16px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('입력 x', 69, cy);
+
+        const blocks = [
+          { x: 152, w: 84, label: 'Conv 3×3', bg: COLORS.greenLight, stroke: COLORS.green, text: COLORS.greenDark },
+          { x: 254, w: 66, label: 'BN', bg: COLORS.blueLight, stroke: COLORS.blue, text: COLORS.blueDark },
+          { x: 338, w: 72, label: 'ReLU', bg: COLORS.orangeLight, stroke: COLORS.orange, text: COLORS.orangeDark },
+          { x: 428, w: 84, label: 'Conv 3×3', bg: COLORS.greenLight, stroke: COLORS.green, text: COLORS.greenDark },
+          { x: 530, w: 66, label: 'BN', bg: COLORS.blueLight, stroke: COLORS.blue, text: COLORS.blueDark }
+        ];
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        roundRect(ctx, 138, cy - 54, 472, 108, 18);
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate300;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText('잔차 연산 경로  F(x)', 374, cy + 72);
+
+        drawArrow(ctx, 106, cy, 150, cy, COLORS.blue, 2.5, 8);
+        for (let i = 0; i < blocks.length - 1; i++) {
+          drawArrow(ctx, blocks[i].x + blocks[i].w, cy, blocks[i + 1].x - 2, cy, COLORS.slate400, 2, 7);
+        }
+        drawArrow(ctx, 596, cy, 646, cy, COLORS.green, 2.5, 8);
+
+        const mainPulseX = 106 + Math.min(cycle / 0.78, 1) * (646 - 106);
+        blocks.forEach((b) => {
+          const isHit = Math.abs(mainPulseX - (b.x + b.w / 2)) < b.w * 0.65 && cycle < 0.78;
+          ctx.save();
+          if (isHit) {
+            ctx.shadowColor = b.stroke;
+            ctx.shadowBlur = 14;
+          }
+          roundRect(ctx, b.x, cy - 28, b.w, 56, 12);
+          ctx.fillStyle = b.bg;
+          ctx.fill();
+          ctx.strokeStyle = b.stroke;
+          ctx.lineWidth = isHit ? 3 : 2;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = b.text;
+          ctx.font = "700 13px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.label, b.x + b.w / 2, cy);
+        });
+
+        // Curved Orange Skip Connection Arc
+        const startX = 124, startY = cy;
+        const endX = 674, endY = cy - 28;
+        const ctrl1X = 134, ctrl1Y = 64;
+        const ctrl2X = 664, ctrl2Y = 64;
+
+        ctx.save();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.bezierCurveTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, endY);
+        ctx.stroke();
+        ctx.restore();
+
+        drawArrow(ctx, endX, endY - 10, endX, endY + 2, COLORS.orange, 3.5, 10);
+        drawBadge(ctx, 398, 92, 'Skip Connection (Identity x 직접 전달)', COLORS.orange, COLORS.white, 12.5);
+
+        if (cycle < 0.78) {
+          const u = cycle / 0.78;
+          ctx.beginPath();
+          ctx.arc(mainPulseX, cy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = COLORS.green;
+          ctx.fill();
+          ctx.strokeStyle = COLORS.white;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          const inv = 1 - u;
+          const bx = inv * inv * inv * startX + 3 * inv * inv * u * ctrl1X + 3 * inv * u * u * ctrl2X + u * u * u * endX;
+          const by = inv * inv * inv * startY + 3 * inv * inv * u * ctrl1Y + 3 * inv * u * u * ctrl2Y + u * u * u * endY;
+          ctx.save();
+          ctx.shadowColor = COLORS.orange;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(bx, by, 8, 0, Math.PI * 2);
+          ctx.fillStyle = COLORS.orange;
+          ctx.fill();
+          ctx.strokeStyle = COLORS.white;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Element-wise Addition Node (+)
+        const addGlow = cycle >= 0.74;
+        ctx.save();
+        if (addGlow) {
+          ctx.shadowColor = COLORS.orange;
+          ctx.shadowBlur = 18;
+        }
+        ctx.beginPath();
+        ctx.arc(674, cy, 24, 0, Math.PI * 2);
+        ctx.fillStyle = addGlow ? COLORS.orange : '#FFF7ED';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orangeDark;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = addGlow ? COLORS.white : COLORS.orangeDark;
+        ctx.font = "800 24px 'Inter', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', 674, cy + 1);
+
+        drawArrow(ctx, 698, cy, 730, cy, COLORS.greenDark, 3, 9);
+        roundRect(ctx, 732, cy - 34, 84, 68, 14);
+        ctx.fillStyle = addGlow ? COLORS.green : COLORS.greenLight;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.greenDark;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = addGlow ? COLORS.white : COLORS.greenDark;
+        ctx.font = "800 13.5px 'JetBrains Mono', monospace";
+        ctx.fillText('F(x) + x', 774, cy - 7);
+        ctx.font = "600 11px 'Noto Sans KR', sans-serif";
+        ctx.fillText('ReLU 출력', 774, cy + 13);
+
+        drawBadge(ctx, VW / 2, 392, '기울기 소실(Vanishing Gradient) 방지  ·  초심층 CNN(ResNet) 학습 안정화', COLORS.blueBg, COLORS.blueDark, 12);
+      }
+
+      // ======================================================================
+      // STEP 10: CNN 특징 추출부터 과일 분류까지
+      // ======================================================================
+      function drawStep10(t) {
+        const animCycle = (t * 0.45) % 1;
+
+        // Stage 1: Hierarchical Feature Learning
+        ctx.fillStyle = COLORS.slate700;
+        ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('① 계층적 특징 학습', 115, 36);
+
+        const hCards = [
+          { y: 56, title: '저수준', sub: '선/윤곽선', type: 'edge' },
+          { y: 174, title: '중수준', sub: '꼭지/곡선', type: 'part' },
+          { y: 292, title: '고수준', sub: '사과 형태', type: 'whole' }
+        ];
+
+        hCards.forEach((card, i) => {
+          const active = Math.floor(animCycle * 3) === i;
+          roundRect(ctx, 28, card.y, 174, 94, 14);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.strokeStyle = active ? COLORS.orange : COLORS.slate200;
+          ctx.lineWidth = active ? 2.5 : 1.5;
+          ctx.stroke();
+
+          roundRect(ctx, 40, card.y + 18, 58, 58, 10);
+          ctx.fillStyle = COLORS.slate800;
+          ctx.fill();
+
+          const gx = 69, gy = card.y + 47;
+          if (card.type === 'edge') {
+            ctx.strokeStyle = '#93C5FD';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(gx - 16, gy - 12); ctx.lineTo(gx + 10, gy - 16);
+            ctx.moveTo(gx - 18, gy + 4); ctx.lineTo(gx + 16, gy - 2);
+            ctx.moveTo(gx - 10, gy + 16); ctx.lineTo(gx + 14, gy + 12);
+            ctx.stroke();
+          } else if (card.type === 'part') {
+            ctx.strokeStyle = '#34D399';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(gx, gy + 6, 16, Math.PI * 1.1, Math.PI * 1.9);
+            ctx.stroke();
+            ctx.strokeStyle = '#FDBA74';
+            ctx.beginPath();
+            ctx.moveTo(gx, gy - 10); ctx.quadraticCurveTo(gx + 3, gy - 18, gx + 8, gy - 20);
+            ctx.stroke();
+          } else {
+            drawApple(ctx, gx, gy + 2, 0.36);
+          }
+
+          ctx.fillStyle = active ? COLORS.orangeDark : COLORS.slate700;
+          ctx.font = "700 12px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = 'left';
+          ctx.fillText(card.title, 108, card.y + 40);
+          ctx.fillStyle = COLORS.slate500;
+          ctx.font = "600 11px 'Noto Sans KR', sans-serif";
+          ctx.fillText(card.sub, 108, card.y + 58);
+
+          if (i < 2) {
+            drawArrow(ctx, 115, card.y + 96, 115, card.y + 114, COLORS.blue, 2, 6);
+          }
+        });
+
+        drawArrow(ctx, 208, 220, 240, 220, COLORS.blue, 2.5, 8);
+
+        // Stage 2: Flatten & Fully Connected Network
+        ctx.fillStyle = COLORS.slate700;
+        ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('② Flatten & 완전연결층 (FC)', 406, 36);
+
+        roundRect(ctx, 246, 56, 320, 330, 16);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const fmColors = [COLORS.blue, COLORS.green, COLORS.orange];
+        fmColors.forEach((col, i) => {
+          const fx = 262 + i * 7;
+          const fy = 160 + i * 18;
+          roundRect(ctx, fx, fy, 44, 44, 6);
+          ctx.fillStyle = `${col}26`;
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(fx + 22, fy); ctx.lineTo(fx + 22, fy + 44);
+          ctx.moveTo(fx, fy + 22); ctx.lineTo(fx + 44, fy + 22);
+          ctx.strokeStyle = `${col}66`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "600 10.5px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('2D 특징 맵', 292, 260);
+
+        drawArrow(ctx, 326, 208, 354, 208, COLORS.slate400, 2, 7);
+
+        const layerX = [374, 456, 534];
+        const layerCounts = [6, 5, 3];
+        const layerY = layerCounts.map((count) => {
+          const span = (count - 1) * 44;
+          const startY = 212 - span / 2;
+          return Array.from({ length: count }, (_, i) => startY + i * 44);
+        });
+
+        const pulsePhase = (t * 1.3) % 1;
+        for (let l = 0; l < 2; l++) {
+          for (let i = 0; i < layerCounts[l]; i++) {
+            for (let j = 0; j < layerCounts[l + 1]; j++) {
+              const x1 = layerX[l], y1 = layerY[l][i];
+              const x2 = layerX[l + 1], y2 = layerY[l + 1][j];
+              const isHighlight = (l === 1 && j === 0);
+              ctx.strokeStyle = isHighlight ? 'rgba(16, 185, 129, 0.35)' : 'rgba(148, 163, 184, 0.28)';
+              ctx.lineWidth = isHighlight ? 1.6 : 1;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+
+              if ((i + j) % 3 === 0) {
+                const segP = (pulsePhase + (i * 0.17 + j * 0.11)) % 1;
+                const px = x1 + (x2 - x1) * segP;
+                const py = y1 + (y2 - y1) * segP;
+                ctx.beginPath();
+                ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                ctx.fillStyle = isHighlight ? COLORS.green : COLORS.blue;
+                ctx.fill();
+              }
+            }
+          }
+        }
+
+        const nodeColors = [COLORS.blue, COLORS.orange, COLORS.green];
+        const layerLabels = ['1D Flatten', 'FC 은닉층', '출력층'];
+        for (let l = 0; l < 3; l++) {
+          for (let i = 0; i < layerCounts[l]; i++) {
+            const isWinner = (l === 2 && i === 0);
+            ctx.beginPath();
+            ctx.arc(layerX[l], layerY[l][i], isWinner ? 11 : 8.5, 0, Math.PI * 2);
+            ctx.fillStyle = isWinner ? COLORS.green : (l === 2 ? COLORS.slate100 : COLORS.white);
+            ctx.fill();
+            ctx.strokeStyle = isWinner ? COLORS.greenDark : (l === 2 ? COLORS.slate400 : nodeColors[l]);
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.fillStyle = COLORS.slate500;
+          ctx.font = "600 10.5px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = 'center';
+          ctx.fillText(layerLabels[l], layerX[l], 366);
+        }
+
+        drawArrow(ctx, 572, 220, 602, 220, COLORS.green, 2.5, 8);
+
+        // Stage 3: Softmax Probabilities
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('③ Softmax 분류 확률', 713, 36);
+
+        roundRect(ctx, 608, 56, 210, 330, 16);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.green;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const probs = [
+          { name: '🍎 사과', prob: 0.85, color: COLORS.green, winner: true },
+          { name: '🍊 오렌지', prob: 0.10, color: COLORS.orange, winner: false },
+          { name: '🍌 바나나', prob: 0.05, color: COLORS.slate400, winner: false }
+        ];
+
+        const barGrow = Math.min(1, t * 0.9);
+        const easeBar = 1 - Math.pow(1 - barGrow, 3);
+
+        probs.forEach((item, i) => {
+          const by = 104 + i * 74;
+          const maxBarW = 166;
+          const barW = maxBarW * item.prob * easeBar;
+
+          ctx.fillStyle = item.winner ? COLORS.greenDark : COLORS.slate700;
+          ctx.font = `${item.winner ? '800' : '600'} 13px 'Noto Sans KR', sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillText(item.name, 628, by);
+
+          ctx.fillStyle = item.winner ? COLORS.greenDark : COLORS.slate500;
+          ctx.font = "700 13px 'JetBrains Mono', monospace";
+          ctx.textAlign = 'right';
+          ctx.fillText((item.prob * easeBar).toFixed(2), 796, by);
+
+          roundRect(ctx, 628, by + 12, maxBarW, 20, 8);
+          ctx.fillStyle = COLORS.slate100;
+          ctx.fill();
+
+          if (barW > 4) {
+            roundRect(ctx, 628, by + 12, Math.max(barW, 12), 20, 8);
+            ctx.fillStyle = item.color;
+            ctx.fill();
+          }
+        });
+
+        const pulseScale = 1 + Math.sin(t * 4) * 0.025;
+        ctx.save();
+        ctx.translate(713, 344);
+        ctx.scale(pulseScale, pulseScale);
+        roundRect(ctx, -84, -22, 168, 44, 12);
+        ctx.fillStyle = COLORS.greenLight;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.green;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.font = "800 14px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('최종 예측: 사과 (85%) ✓', 0, 1);
+        ctx.restore();
+      }
+
+      // Step Renderer Registry
+      function drawOrange(c, cx, cy, s) {
+      s = s || 1; c.save(); c.translate(cx, cy); c.scale(s, s);
+      c.fillStyle = 'rgba(15, 23, 42, 0.1)'; c.beginPath(); c.ellipse(0, 52, 40, 10, 0, 0, Math.PI * 2); c.fill();
+      const g = c.createRadialGradient(-14, -14, 6, 0, 0, 50);
+      g.addColorStop(0, '#FDBA74'); g.addColorStop(0.5, '#F97316'); g.addColorStop(1, '#C2410C');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 46, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#9A3412'; c.lineWidth = 1.8; c.stroke();
+      c.fillStyle = 'rgba(154, 52, 18, 0.35)';
+      for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 12 + (i * 7) % 30; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r, 1.6, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#65A30D'; c.beginPath(); c.ellipse(4, -46, 9, 4, -0.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255, 255, 255, 0.3)'; c.beginPath(); c.ellipse(-18, -16, 8, 16, -0.4, 0, Math.PI * 2); c.fill();
+      c.restore();
+      }
+      function drawStepP(t) {
+      const ph = (t % 6) / 6;
+      const P = [{ x: 40, n: '① 원본 사진' }, { x: 320, n: '② 배경 제거' }, { x: 600, n: '③ 꽉 차게 · 정사각형' }];
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      P.forEach((p, i) => {
+      ctx.fillStyle = COLORS.slate700; ctx.font = "700 13px 'Noto Sans KR', sans-serif"; ctx.fillText(p.n, p.x + 100, 70);
+      roundRect(ctx, p.x, 88, 200, 200, 14); ctx.fillStyle = i === 0 ? '#A8A29E' : COLORS.white; ctx.fill();
+      ctx.strokeStyle = COLORS.slate300; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+      ctx.save(); roundRect(ctx, 40, 88, 200, 200, 14); ctx.clip(); ctx.fillStyle = '#78716C';
+      for (let i = 0; i < 8; i++) { ctx.fillRect(40, 88 + i * 26, 200, 12); } ctx.restore();
+      drawOrange(ctx, 110, 210, 0.55);
+      const w = Math.min(1, ph * 2.2) * 200;
+      ctx.save(); roundRect(ctx, 320, 88, 200, 200, 14); ctx.clip();
+      ctx.fillStyle = '#A8A29E'; ctx.fillRect(320 + w, 88, 200 - w, 200); ctx.fillStyle = '#78716C';
+      for (let i = 0; i < 8; i++) { ctx.fillRect(320 + w, 88 + i * 26, 200 - w, 12); } ctx.restore();
+      drawOrange(ctx, 390, 210, 0.55);
+      if (w < 200) { ctx.strokeStyle = COLORS.green; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(320 + w, 90); ctx.lineTo(320 + w, 286); ctx.stroke(); }
+      const k = Math.max(0, Math.min(1, (ph - 0.45) / 0.35)); const e = k * k * (3 - 2 * k);
+      const cx = 670 + 30 * e, cy = 210 - 22 * e, s = 0.55 + 1.0 * e;
+      ctx.save(); roundRect(ctx, 600, 88, 200, 200, 14); ctx.clip(); drawOrange(ctx, cx, cy, s); ctx.restore();
+      if (e < 1) { ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = COLORS.orange; ctx.lineWidth = 2; const bw = 56 * (1 - e) + 190 * e; ctx.strokeRect(cx - bw / 2, cy - bw / 2 - 2, bw, bw); ctx.restore(); }
+      drawArrow(ctx, 250, 188, 310, 188, COLORS.blue, 3, 10); drawBadge(ctx, 280, 162, 'rembg', COLORS.blue, COLORS.white, 11);
+      drawArrow(ctx, 530, 188, 590, 188, COLORS.orange, 3, 10); drawBadge(ctx, 560, 162, '긴 변 맞춤', COLORS.orange, COLORS.white, 11);
+      roundRect(ctx, 40, 318, 760, 92, 14); ctx.fillStyle = '#FFF7ED'; ctx.fill(); ctx.strokeStyle = COLORS.orange; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.orangeDark; ctx.font = "700 13px 'Noto Sans KR', sans-serif";
+      ctx.fillText('배경을 흰색으로 지우고, 과일의 긴 변이 그림을 꽉 채우도록 같은 배율로 키운다', 420, 346);
+      ctx.fillStyle = COLORS.slate600; ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+      ctx.fillText('원본 크기와 상관없이 모두 같은 정사각형 · 가로·세로 같은 배율이라 모양이 바뀌지 않는다', 420, 372);
+      ctx.fillText('1.2배 넘게 키울 때는 Real-ESRGAN 초해상도로 화질을 보정한다', 420, 394);
+      }
+      function drawStepS(t) {
+      const st = [{ n: '입력', d: '128×128×3', s: 100, c: '#93C5FD' }, { n: '단계 1', d: '64×64×32', s: 80, c: '#60A5FA' }, { n: '단계 2', d: '32×32×64', s: 64, c: '#3B82F6' }, { n: '단계 3', d: '16×16×128', s: 50, c: '#2563EB' }, { n: '단계 4', d: '8×8×256', s: 38, c: '#1D4ED8' }, { n: '단계 5', d: '4×4×512', s: 28, c: '#F97316' }];
+      const cur = Math.floor(t % 8);
+      const base = 180; let x = 30;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = COLORS.slate600; ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+      ctx.fillText('입력 128 기준 (입력 224이면 마지막이 7×7×512)', 420, 34);
+      st.forEach((b, i) => {
+      const dep = 5 + i * 5, on = i === cur;
+      ctx.save(); ctx.fillStyle = b.c; ctx.globalAlpha = on ? 1 : 0.55;
+      ctx.beginPath(); ctx.moveTo(x + b.s, base - b.s / 2); ctx.lineTo(x + b.s + dep, base - b.s / 2 - dep * 0.6); ctx.lineTo(x + b.s + dep, base + b.s / 2 - dep * 0.6); ctx.lineTo(x + b.s, base + b.s / 2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x, base - b.s / 2); ctx.lineTo(x + dep, base - b.s / 2 - dep * 0.6); ctx.lineTo(x + b.s + dep, base - b.s / 2 - dep * 0.6); ctx.lineTo(x + b.s, base - b.s / 2); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = on ? b.c : COLORS.white; ctx.fillRect(x, base - b.s / 2, b.s, b.s);
+      ctx.strokeStyle = on ? COLORS.orangeDark : b.c; ctx.lineWidth = on ? 3 : 1.5; ctx.strokeRect(x, base - b.s / 2, b.s, b.s); ctx.restore();
+      ctx.fillStyle = on ? COLORS.orangeDark : COLORS.slate700; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText(b.n, x + b.s / 2, base + 72);
+      ctx.fillStyle = COLORS.slate500; ctx.font = "600 10.5px 'JetBrains Mono', monospace"; ctx.fillText(b.d, x + b.s / 2, base + 90);
+      const nx = x + b.s + dep + 6;
+      drawArrow(ctx, nx, base, nx + 18, base, on ? COLORS.orange : COLORS.slate400, 2.5, 8);
+      x = nx + 26;
+      });
+      const on6 = cur === 6, on7 = cur === 7, ax = x;
+      roundRect(ctx, ax, base - 45, 44, 90, 10); ctx.fillStyle = on6 ? COLORS.orange : COLORS.orangeLight; ctx.fill();
+      ctx.strokeStyle = COLORS.orangeDark; ctx.lineWidth = on6 ? 3 : 1.5; ctx.stroke();
+      ctx.fillStyle = on6 ? COLORS.white : COLORS.orangeDark; ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+      ctx.fillText('평균', ax + 22, base - 8); ctx.fillText('512', ax + 22, base + 10);
+      ctx.fillStyle = on6 ? COLORS.orangeDark : COLORS.slate700; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('Avg Pool', ax + 22, base + 72);
+      drawArrow(ctx, ax + 48, base, ax + 68, base, on6 ? COLORS.orange : COLORS.slate400, 2.5, 8);
+      const fx = ax + 82;
+      for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(fx, base - 56 + k * 16, 6, 0, Math.PI * 2); ctx.fillStyle = on7 ? COLORS.green : COLORS.greenLight; ctx.fill(); ctx.strokeStyle = COLORS.greenDark; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.fillStyle = on7 ? COLORS.greenDark : COLORS.slate700; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('특징 128', fx, base + 72);
+      roundRect(ctx, 24, 318, 792, 96, 12); ctx.fillStyle = '#EFF6FF'; ctx.fill(); ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = COLORS.blueDark; ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
+      ctx.fillText('단계 하나 = 3×3 합성곱 → BatchNorm → ReLU → 3×3 합성곱 → BatchNorm → ReLU → 2×2 Max Pool', 420, 346);
+      ctx.fillStyle = COLORS.slate600; ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+      ctx.fillText('합성곱 10층 · 파라미터 약 478만 개 · 잔차 연결 없음 · 단계마다 크기 절반, 채널 2배', 420, 374);
+      ctx.fillText('마지막에 전체 평균(Avg Pool)을 내고 완전연결층으로 특징 128개를 만든다', 420, 396);
+      }
+      function drawStepH(t) {
+      const ex = [{ f: [0.01, 0.02, 0.04, 0.89, 0.01, 0.03], s: [0.93, 0.07], e: -9.8, r: 'Orange · Fresh', k: true, nm: '입력 예시: 오렌지 (학습한 과일)' },
+      { f: [0.08, 0.05, 0.12, 0.10, 0.15, 0.50], s: [0.60, 0.40], e: -4.1, r: 'Unknown', k: false, nm: '입력 예시: 타마릴로 (처음 보는 과일)' }];
+      const idx = Math.floor(t / 6) % 2, lt = t % 6, g = Math.min(1, lt / 1.2), E = ex[idx];
+      const names = ['Banana', 'Lemon', 'Mango', 'Orange', 'Strawberry', 'Tomato'];
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillStyle = COLORS.slate700; ctx.font = "700 13px 'Noto Sans KR', sans-serif"; ctx.fillText(E.nm + ' · 숫자는 설명용 예시', 24, 28);
+      for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(52, 92 + k * 24, 7, 0, Math.PI * 2); ctx.fillStyle = COLORS.greenLight; ctx.fill(); ctx.strokeStyle = COLORS.greenDark; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.greenDark; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('특징 128', 52, 300);
+      drawArrow(ctx, 66, 140, 118, 120, COLORS.slate400, 2.5, 8); drawArrow(ctx, 66, 220, 118, 262, COLORS.slate400, 2.5, 8);
+      roundRect(ctx, 124, 52, 360, 176, 12); ctx.fillStyle = COLORS.white; ctx.fill(); ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = COLORS.blueDark; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('과일 종류 (Softmax 6)', 138, 68);
+      const mx = E.f.indexOf(Math.max(...E.f));
+      names.forEach((n, i) => {
+      const y = 88 + i * 22; ctx.textAlign = 'left'; ctx.fillStyle = COLORS.slate600; ctx.font = "600 11px 'Noto Sans KR', sans-serif"; ctx.fillText(n, 138, y);
+      const w = 200 * E.f[i] * g; ctx.fillStyle = i === mx ? COLORS.blue : COLORS.blueLight; ctx.fillRect(220, y - 7, w, 14);
+      ctx.fillStyle = COLORS.slate700; ctx.font = "700 11px 'JetBrains Mono', monospace"; ctx.fillText((E.f[i] * g).toFixed(2), 226 + w, y);
+      });
+      roundRect(ctx, 124, 240, 360, 74, 12); ctx.fillStyle = COLORS.white; ctx.fill(); ctx.strokeStyle = COLORS.green; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = COLORS.greenDark; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('신선도 (Softmax 2)', 138, 256);
+      ['Fresh', 'Stale'].forEach((n, i) => {
+      const y = 278 + i * 20; ctx.textAlign = 'left'; ctx.fillStyle = COLORS.slate600; ctx.font = "600 11px 'Noto Sans KR', sans-serif"; ctx.fillText(n, 138, y);
+      const w = 200 * E.s[i] * g; ctx.fillStyle = i === 0 ? COLORS.green : COLORS.red; ctx.fillRect(220, y - 6, w, 12);
+      ctx.fillStyle = COLORS.slate700; ctx.font = "700 11px 'JetBrains Mono', monospace"; ctx.fillText((E.s[i] * g).toFixed(2), 226 + w, y);
+      });
+      roundRect(ctx, 500, 52, 316, 262, 12); ctx.fillStyle = COLORS.white; ctx.fill(); ctx.strokeStyle = COLORS.orange; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = COLORS.orangeDark; ctx.font = "700 12px 'Noto Sans KR', sans-serif"; ctx.fillText('Unknown 판정 (Energy 점수)', 514, 68);
+      const gx = 524, gw = 268, gy = 150, th = -6.65;
+      const xe = (v) => gx + (v + 12) / 12 * gw;
+      ctx.fillStyle = COLORS.greenLight; ctx.fillRect(gx, gy - 14, xe(th) - gx, 28);
+      ctx.fillStyle = COLORS.orangeLight; ctx.fillRect(xe(th), gy - 14, gx + gw - xe(th), 28);
+      ctx.save(); ctx.strokeStyle = COLORS.orangeDark; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(xe(th), gy - 30); ctx.lineTo(xe(th), gy + 30); ctx.stroke(); ctx.restore();
+      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.orangeDark; ctx.font = "700 11px 'Noto Sans KR', sans-serif"; ctx.fillText('기준 −6.65', xe(th), gy - 40);
+      ctx.fillStyle = COLORS.greenDark; ctx.fillText('아는 과일', gx + 60, gy + 46);
+      ctx.fillStyle = COLORS.orangeDark; ctx.fillText('Unknown', gx + gw - 50, gy + 46);
+      ctx.fillStyle = COLORS.slate500; ctx.font = "600 10.5px 'Noto Sans KR', sans-serif"; ctx.fillText('← 확신 높음', gx + 40, gy + 66); ctx.fillText('확신 낮음 →', gx + gw - 40, gy + 66);
+      const ev = -12 + (E.e + 12) * g, px = xe(ev);
+      ctx.beginPath(); ctx.arc(px, gy, 10, 0, Math.PI * 2); ctx.fillStyle = E.k ? COLORS.green : COLORS.orange; ctx.fill(); ctx.strokeStyle = COLORS.white; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = COLORS.slate700; ctx.font = "700 11px 'JetBrains Mono', monospace"; ctx.fillText(ev.toFixed(1), px, gy + 24);
+      if (g >= 1) { drawBadge(ctx, 658, 268, '결과: ' + E.r, E.k ? COLORS.green : COLORS.orange, COLORS.white, 13); }
+      roundRect(ctx, 24, 334, 792, 84, 12); ctx.fillStyle = '#FFF7ED'; ctx.fill(); ctx.strokeStyle = COLORS.orange; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.orangeDark; ctx.font = "700 12.5px 'Noto Sans KR', sans-serif";
+      ctx.fillText('같은 특징 128개로 종류·신선도를 판정하고, Energy 점수가 기준보다 높으면 Unknown으로 거절', 420, 360);
+      ctx.fillStyle = COLORS.slate600; ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+      ctx.fillText('기준값은 검증 데이터의 아는 과일 점수 95번째 백분위수 → 아는 과일의 약 5%를 거절하도록 설정', 420, 392);
+      }
+      
+      const RGB_MATRICES_O = {
+        R: [[238, 246, 232, 214], [244, 252, 240, 222], [236, 248, 238, 218], [220, 232, 226, 206]],
+        G: [[132, 146, 128, 112], [140, 158, 138, 118], [134, 150, 136, 114], [120, 130, 124, 104]],
+        B: [[34, 28, 40, 52], [26, 20, 32, 46], [30, 24, 36, 50], [46, 40, 44, 58]]
+      };
+
+      function drawStep01O(t) {
+        ctx.fillStyle = COLORS.slate500;
+        ctx.font = "600 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('전처리된 입력 이미지 (128×128)', 145, 38);
+        ctx.fillText('픽셀 행렬 분해 (R · G · B 3채널)', 585, 38);
+
+        // Left Apple Card
+        roundRect(ctx, 40, 54, 210, 294, 18);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.slate200;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        drawOrange(ctx, 145, 204, 1.32);
+
+        // Magnifying glass scanning pixels
+        const sweepIdx = Math.floor(t * 1.4) % 16;
+        const sRow = Math.floor(sweepIdx / 4);
+        const sCol = sweepIdx % 4;
+        const lensX = 115 + sCol * 18 + Math.sin(t * 2) * 2.5;
+        const lensY = 174 + sRow * 16 + Math.cos(t * 2) * 2.5;
+
+        ctx.save();
+        ctx.strokeStyle = COLORS.slate700;
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lensX + 22, lensY + 22);
+        ctx.lineTo(lensX + 50, lensY + 50);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lensX, lensY, 29, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = COLORS.slate800;
+        ctx.stroke();
+
+        // Pixel grid inside lens
+        ctx.beginPath();
+        ctx.arc(lensX, lensY, 25, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 1;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(lensX + i * 10, lensY - 26);
+          ctx.lineTo(lensX + i * 10, lensY + 26);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(lensX - 26, lensY + i * 10);
+          ctx.lineTo(lensX + 26, lensY + i * 10);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Live Pixel Readout
+        const rVal = RGB_MATRICES_O.R[sRow][sCol];
+        const gVal = RGB_MATRICES_O.G[sRow][sCol];
+        const bVal = RGB_MATRICES_O.B[sRow][sCol];
+        roundRect(ctx, 48, 364, 194, 42, 12);
+        ctx.fillStyle = COLORS.white;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.orange;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = COLORS.redDark;
+        ctx.fillText(`R:${rVal}`, 86, 385);
+        ctx.fillStyle = COLORS.greenDark;
+        ctx.fillText(`G:${gVal}`, 145, 385);
+        ctx.fillStyle = COLORS.blueDark;
+        ctx.fillText(`B:${bVal}`, 204, 385);
+
+        // Flow Arrow
+        drawArrow(ctx, 268, 204, 344, 204, COLORS.blue, 3.5, 11);
+        drawBadge(ctx, 306, 176, 'RGB 분해', COLORS.blue, COLORS.white, 11);
+
+        // 3 Stacked RGB Matrices
+        const channels = [
+          { key: 'R', name: 'Red (R) 채널', ox: 365, oy: 74, fill: '#FEE2E2', border: COLORS.red, text: COLORS.redDark, badgeBg: COLORS.red },
+          { key: 'G', name: 'Green (G) 채널', ox: 478, oy: 128, fill: '#D1FAE5', border: COLORS.green, text: COLORS.greenDark, badgeBg: COLORS.green },
+          { key: 'B', name: 'Blue (B) 채널', ox: 591, oy: 182, fill: '#DBEAFE', border: COLORS.blue, text: COLORS.blueDark, badgeBg: COLORS.blue }
+        ];
+
+        const cellW = 46;
+        const cellH = 38;
+
+        channels.forEach((ch) => {
+          const mat = RGB_MATRICES_O[ch.key];
+          const totalW = cellW * 4;
+          const totalH = cellH * 4;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
+          roundRect(ctx, ch.ox - 6, ch.oy - 6, totalW + 12, totalH + 12, 12);
+          ctx.fillStyle = COLORS.white;
+          ctx.fill();
+          ctx.restore();
+
+          roundRect(ctx, ch.ox - 6, ch.oy - 6, totalW + 12, totalH + 12, 12);
+          ctx.strokeStyle = ch.border;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          drawBadge(ctx, ch.ox + totalW / 2, ch.oy - 17, ch.name, ch.badgeBg, COLORS.white, 11);
+
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const cx = ch.ox + c * cellW;
+              const cy = ch.oy + r * cellH;
+              const isSel = (r === sRow && c === sCol);
+
+              ctx.fillStyle = isSel ? COLORS.orangeLight : ch.fill;
+              ctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+              ctx.strokeStyle = isSel ? COLORS.orange : 'rgba(255,255,255,0.9)';
+              ctx.lineWidth = isSel ? 2.5 : 1.2;
+              ctx.strokeRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+              ctx.fillStyle = isSel ? COLORS.orangeDark : ch.text;
+              ctx.font = `${isSel ? '700' : '600'} 13px 'JetBrains Mono', monospace`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(mat[r][c]), cx + cellW / 2, cy + cellH / 2);
+            }
+          }
+        });
+
+        ctx.fillStyle = COLORS.slate600;
+        ctx.font = "500 12px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = 'left';
+        ctx.fillText('※ 오렌지 영역은 R값이 가장 높고(206~252) G는 중간, B는 낮게 기록됩니다.', 362, 404);
+      }
+
+      const RENDERERS_BASE = [
+        drawStep01,
+        drawStep02,
+        drawStep03,
+        drawStep04,
+        drawStep05,
+        drawStep06,
+        drawStep07,
+        drawStep08,
+        drawStep09,
+        drawStep10
+      ];
+      const RENDERERS_OURS = [drawStepP, drawStep01O, drawStep02, drawStep03, drawStep04, drawStep08, drawStep06, drawStep07, drawStepS, drawStepH];
+      let RENDERERS = RENDERERS_BASE;
+      const titleEl = document.getElementById('title-text');
+      const subEl = document.getElementById('sub-text');
+      const modeBase = document.getElementById('mode-base');
+      const modeOurs = document.getElementById('mode-ours');
+      function setMode(ours) {
+        STEPS = ours ? STEPS_OURS : STEPS_BASE;
+        RENDERERS = ours ? RENDERERS_OURS : RENDERERS_BASE;
+        state.autoAdvanceDuration = ours ? 12 : 7.5;
+        titleEl.textContent = ours ? '우리 모델(deep5) 처리 과정' : '처리 과정 애니메이션';
+        subEl.textContent = ours ? '왼쪽: 우리 프로젝트의 처리 순서 · 오른쪽: 단계별 동작 (←/→ 단계 이동, Space 재생·일시정지)' : '왼쪽: 전체 순서도 · 오른쪽: 현재 단계의 입체 동작 설명 (←/→ 단계 이동, Space 재생·일시정지)';
+        const on = 'mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-orange-500 text-white border-orange-500';
+        const off = 'mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-white text-slate-600 border-slate-200 hover:border-orange-300';
+        modeBase.className = ours ? off : on; modeOurs.className = ours ? on : off;
+        modeBase.setAttribute('aria-selected', String(!ours)); modeOurs.setAttribute('aria-selected', String(ours));
+        buildFlowchart();
+        goToStep(0);
+      }
+      function modeFromHash() { setMode(location.hash === '#deep5'); }
+      window.addEventListener('hashchange', modeFromHash);
+
+      // Clean 60fps Animation Loop
+      function animate(timestamp) {
+        if (!ctx) return;
+
+        if (!state.lastFrameTime) {
+          state.lastFrameTime = timestamp;
+        }
+        const dt = Math.min(Math.max((timestamp - state.lastFrameTime) / 1000, 0), 0.1);
+        state.lastFrameTime = timestamp;
+
+        state.stepElapsed += dt * state.speed;
+
+        if (state.isPlaying) {
+          const ratio = Math.min(state.stepElapsed / state.autoAdvanceDuration, 1);
+          autoTimerBarEl.style.width = `${((state.currentStep + ratio) / STEPS.length) * 100}%`;
+          if (state.stepElapsed >= state.autoAdvanceDuration) {
+            goToStep(state.currentStep + 1);
+          }
+        } else {
+          autoTimerBarEl.style.width = '0%';
+        }
+
+        if (lastCssW >= 10 && lastCssH >= 10) {
+          drawSubtleGridBg(ctx);
+          try {
+            const renderer = RENDERERS[state.currentStep];
+            if (typeof renderer === 'function') {
+              renderer(state.stepElapsed);
+            }
+          } catch (err) {
+            console.error('CNN Canvas render error:', err);
+          }
+        }
+
+        state.rafId = requestAnimationFrame(animate);
+      }
+
+      // Safe Initialization
+      function init() {
+        modeFromHash();
+        resizeCanvas();
+
+        window.addEventListener('resize', scheduleResize);
+        if (typeof ResizeObserver !== 'undefined' && canvasWrapper) {
+          const ro = new ResizeObserver(() => {
+            scheduleResize();
+          });
+          ro.observe(canvasWrapper);
+        }
+
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+        }
+        state.rafId = requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+<a href="index.html#step-10" style="position:fixed;left:12px;bottom:12px;z-index:50;font:700 14px 'Noto Sans KR',sans-serif;color:#fff;background:#C2410C;border-radius:999px;padding:8px 14px;text-decoration:none;">← 공장 투어로</a>
